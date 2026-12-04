@@ -163,3 +163,5 @@ body[data-mundo=ozi] .topo{color:var(--marrom);background:rgba(244,233,221,.9)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* o que está fora da tela não entra no primeiro desenho */
+.ideias,.lojas,.manifesto,.rodape,.formatos,.revenda,.faixa-grau,.relacionados,.no-kit{content-visibility:auto;contain-intrinsic-size:auto 700px}

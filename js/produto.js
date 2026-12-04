@@ -123,5 +123,6 @@ $('#p-reservar').addEventListener('click', () => {
     $('#abrir-zap').href = `https://wa.me/${$('#abrir-zap').href.split('wa.me/')[1].split('?')[0]}?text=${encodeURIComponent(msg(l))}`; });
 });
 
-pintar(); montarVisor(); abas(); observarRecortes(); aoMudar(pintar);
+pintar(); abas(); observarRecortes(); aoMudar(pintar);
+requestAnimationFrame(() => setTimeout(() => { montarVisor(); abas(); }, 0)); // o 3D entra depois do texto
 if (location.hash === '#reservar') setTimeout(() => $('#reservar').scrollIntoView({ block: 'center' }), 400);

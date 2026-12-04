@@ -27,7 +27,7 @@ function topo() {
   const link = (href, txt, id, extra = '') => `<a href="${href}" ${pag === id ? 'aria-current="page"' : ''} ${extra}>${txt}</a>`;
   h.innerHTML = `${MUNDO === 'ozi' ? '' : '<a class="faixa" hidden></a>'}<div class="topo-barra">
     <a class="topo-logo" href="index.html" ${MUNDO === 'ozi' ? 'data-tunel="visionari"' : ''} aria-label="Visionari — início">
-      <img src="img/marca/${MUNDO === 'ozi' ? 'logo-black' : 'logo-white'}.png" alt="Visionari" width="640" height="227"></a>
+      <img src="img/marca/${MUNDO === 'ozi' ? 'logo-black' : 'logo-white'}.webp" alt="Visionari" width="640" height="227"></a>
     <nav class="topo-nav" aria-label="Principal">
       ${link('colecao.html', 'Coleção', 'colecao')}
       ${link('ozi.html', `<span class="logo-ozi">${nomeMin}</span><i>novo</i>`, 'ozi', MUNDO === 'ozi' ? '' : 'data-tunel="ozi"')}
@@ -58,7 +58,7 @@ function rodape() {
   const f = document.createElement('footer'); f.className = 'rodape';
   f.innerHTML = `
     <div class="rodape-grade">
-      <div><img src="img/marca/logo-white.png" alt="Visionari" width="160" height="57" loading="lazy"><p>Para quem vê diferente.</p></div>
+      <div><img src="img/marca/logo-white.webp" alt="Visionari" width="160" height="57" loading="lazy"><p>Para quem vê diferente.</p></div>
       <div><h4>Loja</h4><a href="colecao.html">Todos os produtos</a><a href="ozi.html" ${MUNDO === 'ozi' ? '' : 'data-tunel="ozi"'}>${MARCA.nome}</a><a href="guia.html">Qual é o meu grau?</a><a href="index.html#lojas">Nossas lojas</a></div>
       <div><h4>Lojas</h4>${LOJAS.map((l) => `<p><b>${l.marca}</b> · ${l.local}</p>`).join('')}<p>Seg a sáb 10h–22h · dom e feriados 12h–20h</p></div>
       <div><h4>Contato</h4><a href="ozi.html#revenda">Revenda para óticas</a><a href="mailto:atendimento@visionari.com.br">atendimento@visionari.com.br</a></div>
@@ -166,7 +166,7 @@ function desenharTunel(mundo, modo, fim) {
   const W = (c.width = innerWidth * dpr), H = (c.height = innerHeight * dpr), cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy);
   const cores = CORES_TUNEL[mundo], n = innerWidth < 760 ? 150 : 320;
   const est = Array.from({ length: n }, (_, i) => ({ a: Math.random() * 6.283, r: Math.random() * R, v: 0.4 + Math.random(), cor: cores[i % cores.length], l: 1 + Math.random() * 2.5 }));
-  const dur = modo === 'entrar' ? 1150 : 800, t0 = performance.now();
+  const dur = modo === 'entrar' ? 780 : 620, t0 = performance.now();
   const origem = FUNDO[mundo === 'ozi' ? 'visionari' : 'ozi'];
   (function quadro(t) {
     const k = Math.min(1, (t - t0) / dur);
@@ -206,4 +206,11 @@ document.addEventListener('click', (e) => {
 
 // ---------- partida ----------
 topo(); rodape(); aplicarMarca(); contarSacola(); chegada(); observarRecortes();
+// pré-busca das próximas páginas, quando o navegador estiver livre: o clique seguinte abre na hora
+const livre = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 400));
+livre(() => {
+  if (navigator.connection?.saveData) return;
+  const prox = MUNDO === 'ozi' ? ['index.html', 'colecao.html', 'js/home.js'] : ['ozi.html', 'colecao.html', 'produto.html', 'js/ozi.js', 'js/produto.js', 'js/colecao.js'];
+  for (const u of prox) { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.append(l); }
+});
 document.documentElement.classList.add('js');

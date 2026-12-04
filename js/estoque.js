@@ -21,7 +21,7 @@ export const BANNERS_PADRAO = {
   campanha: {
     ativo: true, olho: 'Lançamento', titulo: `Nossos reading glasses agora chamam-se ${MARCA.nome.toLowerCase()}.`,
     texto: 'Óculos de leitura e de sol em três formatos, com caixa, estojo de feltro e flanela.',
-    botao: 'Ver a linha', link: 'colecao.html?marca=propria', imagem: 'img/estudos/estudo-kit-azul.jpg',
+    botao: 'Ver a linha', link: 'colecao.html?marca=propria', imagem: 'img/estudos/estudo-kit-azul.webp',
   },
 };
 
@@ -47,6 +47,8 @@ export function estado() {
   let salvo = null;
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)); } catch { salvo = null; }
   const base = inicial();
+  // quem já tinha salvo banners antes da troca das imagens para WebP
+  if (salvo?.banners?.campanha?.imagem) salvo.banners.campanha.imagem = salvo.banners.campanha.imagem.replace(/^(img\/estudos\/.+)\.jpg$/, '$1.webp');
   cache = salvo ? { ...base, ...salvo, estoque: { ...base.estoque, ...salvo.estoque }, banners: { ...base.banners, ...salvo.banners } } : base;
   return cache;
 }

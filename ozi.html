@@ -17,6 +17,14 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
 <link rel="preload" href="fontes/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/estoque.js">
+<link rel="modulepreload" href="js/dados.js">
+<link rel="modulepreload" href="js/ozi.js">
+<link rel="modulepreload" href="js/oculos3d.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/ozi.css">
 </head>
@@ -53,7 +61,7 @@
   </header>
   <div class="arena">
     <canvas class="arena-gl" aria-label="Óculos em 3D que pode ser arrastado e arremessado"></canvas>
-    <img class="arena-reserva" src="img/light/redondo-azul-cristal-fosco-com-marrom-tartaruga-leitura.jpg" alt="Óculos redondo azul com tartaruga" loading="lazy" width="1200" height="863">
+    <img class="arena-reserva" src="img/light/redondo-azul-cristal-fosco-com-marrom-tartaruga-leitura.webp" alt="Óculos redondo azul com tartaruga" loading="lazy" width="1200" height="863">
     <div class="arena-barra">
       <div class="pontos" id="arena-cores" role="group" aria-label="Cor da armação"></div>
       <div class="chave" role="group" aria-label="Tipo de lente"><button type="button" data-lente="leitura" aria-pressed="true">Leitura</button><button type="button" data-lente="sol" aria-pressed="false">Sol</button></div>
@@ -117,8 +125,8 @@
       </form>
     </div>
     <div class="estudos">
-      <figure class="recorte" data-recorte="cima"><img src="img/estudos/estudo-seis-cores.jpg" alt="Estudo de marca: seis cores de armação com caixa e estojo" loading="lazy" width="1536" height="1024"><figcaption>Estudo de marca enviado pelo cliente. FOTO: trocar pela oficial.</figcaption></figure>
-      <figure class="recorte" data-recorte="diagonal"><img src="img/estudos/estudo-caixa-estojo.jpg" alt="Estudo de embalagem: caixa-gaveta amarela e estojo de feltro" loading="lazy" width="1122" height="1402"><figcaption>Estudo de embalagem. FOTO: trocar pela oficial.</figcaption></figure>
+      <figure class="recorte" data-recorte="cima"><img src="img/estudos/estudo-seis-cores.webp" alt="Estudo de marca: seis cores de armação com caixa e estojo" loading="lazy" width="1536" height="1024"><figcaption>Estudo de marca enviado pelo cliente. FOTO: trocar pela oficial.</figcaption></figure>
+      <figure class="recorte" data-recorte="diagonal"><img src="img/estudos/estudo-caixa-estojo.webp" alt="Estudo de embalagem: caixa-gaveta amarela e estojo de feltro" loading="lazy" width="1122" height="1402"><figcaption>Estudo de embalagem. FOTO: trocar pela oficial.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -149,7 +157,6 @@
 </section>
 
 </main>
-<script src="vendor/gsap.min.js" defer></script>
 <script type="module" src="js/ui.js"></script>
 <script type="module" src="js/ozi.js"></script>
 </body>

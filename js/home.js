@@ -1,5 +1,5 @@
 // Home da Visionari: cursor líquido, travessia 3D, estoque por loja (gênio) e lojas.
-import { THREE, criarOculos, ambiente, luzes, temWebGL, CELULAR, DPR, quandoVisivel, PIVO, centroLente } from './oculos3d.js';
+import { THREE, criarOculos, ambiente, luzes, temWebGL, CELULAR, DPR, quandoVisivel, quandoLivre, PIVO, centroLente } from './oculos3d.js';
 import { $, $$, CALMO, cartao, observarRecortes } from './ui.js';
 import { LOJAS, HORARIO, CANAIS, whats } from './config.js';
 import { de, visiveis, aoMudar, lerEstoque, banners } from './estoque.js';
@@ -137,11 +137,11 @@ function voo() {
     const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0 });
     const m = new THREE.Mesh(plano, mat); g.add(m);
     const refl = new THREE.Mesh(plano, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0 })); g.add(refl);
-    loader.load(R + nome + '.webp', (t) => {
+    quandoLivre(() => loader.load(R + nome + '.webp', (t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const a = t.image.height / t.image.width;
       mat.map = t; mat.opacity = 1; mat.needsUpdate = true; m.scale.set(L, L * a, 1);
-      refl.material.map = t; refl.material.opacity = 0.13; refl.material.needsUpdate = true; refl.scale.set(L, -L * a, 1); refl.position.y = 2 * (CHAO - y) ;
-    });
+      refl.material.map = t; refl.material.opacity = 0.13; refl.material.needsUpdate = true; refl.scale.set(L, -L * a, 1); refl.position.y = 2 * (CHAO - y);
+    }));
     scene.add(g); foco(x, y, z, L);
     flutuantes.push({ o: g, y, fase: i * 1.7, giro: 0, bal: 0.07 });
   });
@@ -150,12 +150,12 @@ function voo() {
   // ---- B · a linha da casa em 3D de verdade ----
   const linha = [['redondo', 'azul-tartaruga', 'leitura'], ['panto', 'tartaruga-amarela', 'sol'], ['quadrado', 'verde-solido', 'leitura'], ['redondo', 'verde-cristal', 'sol'], ['panto', 'preto', 'leitura'], ['quadrado', 'tartaruga-marrom', 'sol'], ['redondo', 'tartaruga-marrom', 'leitura'], ['panto', 'verde-solido', 'sol']];
   const usar3d = CELULAR ? linha.slice(0, 5) : linha, PB = CELULAR ? 4.6 : 3.1;
-  usar3d.forEach(([formato, cor, lente], i) => {
+  usar3d.forEach(([formato, cor, lente], i) => quandoLivre(() => { // um óculos por vez, sem travar a rolagem
     const lado = i % 2 ? 1 : -1, x = CELULAR ? lado * 0.5 : lado * (1.55 + (i % 3) * 0.6), y = CELULAR ? (i % 2 ? 1.6 : -1.0) : -0.25 + ((i * 31) % 7) / 7 * 1.2, z = zA - 3 - i * PB;
     const o = criarOculos({ formato, cor, lente }); o.scale.setScalar(CELULAR ? 0.62 : 0.72); o.position.set(x, y, z); o.rotation.set(0.1, -lado * 0.6, lado * 0.06); scene.add(o);
     foco(x, y, z, 2.2, 0xfff7c0);
     flutuantes.push({ o, y, fase: i * 2.3, giro: lado * 0.16, bal: 0.1 });
-  });
+  }));
   const zB = zA - 3 - usar3d.length * PB;
 
   // ---- C · a porta: um óculos gigante; a câmera atravessa a lente ----
@@ -291,4 +291,7 @@ function faixas() {
   pintar(); aoMudar(pintar);
 }
 
-faixas(); lojas(); hoje(); heroi(); voo();
+faixas(); lojas(); hoje();
+// As cenas 3D só são montadas depois que o texto já está na tela.
+if (!temWebGL || CALMO) $('.voo').classList.add('sem-voo');
+requestAnimationFrame(() => setTimeout(() => { heroi(); if (temWebGL && !CALMO) quandoLivre(voo); }, 0));

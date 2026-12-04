@@ -61,7 +61,9 @@ function texTartaruga(base, mancha, bicolor) {
   t.repeat.set(0.62, 0.62); t.offset.set(0.5, 0.5);
   return (texCache[k] = t);
 }
+const matCache = {};
 function materiais(cor) {
+  if (matCache[cor]) return matCache[cor];
   const a = ACAB[cor] || ACAB.preto;
   // acetato fosco: difuso, com um verniz leve que pega os reflexos do estúdio
   const comum = { roughness: 0.58, metalness: 0, envMapIntensity: 1.0, clearcoat: 0.35, clearcoatRoughness: 0.55 };
@@ -71,7 +73,7 @@ function materiais(cor) {
   else if (a.tipo === 'cristal') aro = new THREE.MeshPhysicalMaterial({ ...comum, color: a.a, transparent: true, opacity: 0.8, roughness: 0.38, clearcoat: 0.6 });
   else aro = new THREE.MeshPhysicalMaterial({ ...comum, color: a.a });
   const haste = a.haste ? new THREE.MeshPhysicalMaterial({ ...comum, color: a.haste, transparent: true, opacity: 0.88, roughness: 0.42 }) : aro;
-  return { aro, haste };
+  return (matCache[cor] = { aro, haste });
 }
 const METAL = new THREE.MeshStandardMaterial({ color: '#dcdcdc', roughness: 0.22, metalness: 1 });
 const OURO = new THREE.MeshStandardMaterial({ color: '#e3b65a', roughness: 0.28, metalness: 1 });
@@ -83,6 +85,9 @@ const MED = {
   panto: { a: 0.49, bt: 0.4, bb: 0.46, nt: 2.5, nb: 2.05 },
   quadrado: { a: 0.5, bt: 0.365, bb: 0.4, nt: 3.0, nb: 2.8 },
 };
+const GEO = {}, HASTES = {}, LENTES = {};
+const fixa = (geo) => { geo.userData.fixa = true; return geo; };
+const PECAS = { plaqueta: fixa(new THREE.SphereGeometry(1, 16, 12)), rebite: fixa(new THREE.SphereGeometry(0.0155, 12, 8)), dobradica: fixa(new THREE.CylinderGeometry(0.02, 0.02, 0.105, 12)) };
 const ESP = 0.056, PROF = 0.08, PONTE = 0.215, CURVA = 0.055, HASTE = 2.9;
 export const PIVO = 1.0;
 export const centroLente = (formato = 'redondo') => (MED[formato] || MED.redondo).a + PONTE;
@@ -126,6 +131,19 @@ function dobrar(geo) {
   p.needsUpdate = true; n.needsUpdate = true; return geo;
 }
 
+// haste: perfil de lado, cantos arredondados, curvando para dentro na ponta
+function geoHaste(lado) {
+  const h = new THREE.Shape();
+  h.moveTo(0, 0.068); h.lineTo(0.14, 0.066); h.lineTo(1.95, 0.05); h.quadraticCurveTo(2.5, 0.04, 2.82, -0.36);
+  h.quadraticCurveTo(2.9, -0.5, 2.76, -0.47); h.quadraticCurveTo(2.44, -0.09, 1.95, -0.058); h.lineTo(0.14, -0.066); h.lineTo(0, -0.068); h.closePath();
+  const gh = new THREE.ExtrudeGeometry(h, { depth: 0.036, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 4, steps: 1, curveSegments: 20 });
+  gh.translate(0, 0, -0.018); gh.rotateY(Math.PI / 2); // o comprimento passa a ir para trás (-z)
+  const pp = gh.attributes.position;
+  for (let i = 0; i < pp.count; i++) { const k = Math.min(1, -pp.getZ(i) / HASTE); pp.setX(i, pp.getX(i) - lado * (0.2 * k * k * k + 0.02 * k)); }
+  pp.needsUpdate = true; gh.computeVertexNormals();
+  return gh;
+}
+
 export function criarOculos({ formato = 'redondo', cor = 'azul-tartaruga', lente = 'leitura' } = {}) {
   const g = new THREE.Group(); g.name = 'oculos';
   const m = MED[formato] || MED.redondo, mat = materiais(cor);
@@ -133,41 +151,34 @@ export function criarOculos({ formato = 'redondo', cor = 'azul-tartaruga', lente
   const B = 0.02; // raio do arredondado das quinas
 
   // frente
-  const gF = new THREE.ExtrudeGeometry(s, { depth: PROF - 2 * B, bevelEnabled: true, bevelSize: B * 0.6, bevelThickness: B, bevelSegments: 5, steps: 1, curveSegments: 12 });
-  gF.translate(0, 0, -(PROF - 2 * B) / 2); dobrar(gF);
+  // as geometrias pesadas são feitas uma vez por formato e reaproveitadas (só o material muda)
+  const cache = GEO[formato] || (GEO[formato] = {});
+  const gF = cache.f || (cache.f = fixa(dobrar(new THREE.ExtrudeGeometry(s, { depth: PROF - 2 * B, bevelEnabled: true, bevelSize: B * 0.6, bevelThickness: B, bevelSegments: 4, steps: 1, curveSegments: 12 }).translate(0, 0, -(PROF - 2 * B) / 2))));
   g.add(new THREE.Mesh(gF, mat.aro));
 
   // lentes
-  const matLente = lente === 'sol'
+  const matLente = LENTES[lente] || (LENTES[lente] = lente === 'sol'
     ? new THREE.MeshPhysicalMaterial({ color: '#33231a', roughness: 0.16, metalness: 0, transparent: true, opacity: 0.93, clearcoat: 0.35, clearcoatRoughness: 0.2, envMapIntensity: 0.5, side: THREE.DoubleSide })
-    : new THREE.MeshPhysicalMaterial({ color: '#eef6ff', roughness: 0.02, metalness: 0, transparent: true, opacity: 0.09, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false });
+    : new THREE.MeshPhysicalMaterial({ color: '#eef6ff', roughness: 0.02, metalness: 0, transparent: true, opacity: 0.09, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }));
   for (const lado of [-1, 1]) {
-    const gl = new THREE.ShapeGeometry(new THREE.Shape(contorno(formato, 0.012).map((p) => new THREE.Vector2(p.x + lado * cx, p.y))));
-    dobrar(gl); const l = new THREE.Mesh(gl, matLente); l.renderOrder = 2; g.add(l);
+    const gl = cache['l' + lado] || (cache['l' + lado] = fixa(dobrar(new THREE.ShapeGeometry(new THREE.Shape(contorno(formato, 0.012).map((p) => new THREE.Vector2(p.x + lado * cx, p.y)))))));
+    const l = new THREE.Mesh(gl, matLente); l.renderOrder = 2; g.add(l);
   }
 
   for (const lado of [-1, 1]) {
     // plaqueta de nariz, do próprio acetato
-    const pl = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), mat.aro);
+    const pl = new THREE.Mesh(PECAS.plaqueta, mat.aro);
     pl.scale.set(0.038, 0.115, 0.05); pl.position.set(lado * (PONTE - 0.02), -0.1, -PROF / 2 - 0.028 + curvar(PONTE)); pl.rotation.set(0.25, lado * 0.5, lado * 0.28); g.add(pl);
     // rebites da frente
     for (const dx of [-0.078, -0.03]) {
-      const x = lado * (xl + dx), rb = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 14, 10), METAL);
+      const x = lado * (xl + dx), rb = new THREE.Mesh(PECAS.rebite, METAL);
       rb.scale.z = 0.45; rb.position.set(x, yC, PROF / 2 + curvar(x) + 0.001); g.add(rb);
     }
     // dobradiça
     const xh = lado * (xl - 0.03), zh = -PROF / 2 + curvar(xh);
-    const dob = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.105, 14), METAL); dob.position.set(xh - lado * 0.028, yC, zh - 0.03); g.add(dob);
+    const dob = new THREE.Mesh(PECAS.dobradica, METAL); dob.position.set(xh - lado * 0.028, yC, zh - 0.03); g.add(dob);
 
-    // haste: perfil de lado, cantos arredondados, curvando para dentro na ponta
-    const h = new THREE.Shape();
-    h.moveTo(0, 0.068); h.lineTo(0.14, 0.066); h.lineTo(1.95, 0.05); h.quadraticCurveTo(2.5, 0.04, 2.82, -0.36);
-    h.quadraticCurveTo(2.9, -0.5, 2.76, -0.47); h.quadraticCurveTo(2.44, -0.09, 1.95, -0.058); h.lineTo(0.14, -0.066); h.lineTo(0, -0.068); h.closePath();
-    const gh = new THREE.ExtrudeGeometry(h, { depth: 0.036, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 4, steps: 1, curveSegments: 20 });
-    gh.translate(0, 0, -0.018); gh.rotateY(Math.PI / 2); // o comprimento passa a ir para trás (-z)
-    const pp = gh.attributes.position;
-    for (let i = 0; i < pp.count; i++) { const k = Math.min(1, -pp.getZ(i) / HASTE); pp.setX(i, pp.getX(i) - lado * (0.2 * k * k * k + 0.02 * k)); }
-    pp.needsUpdate = true; gh.computeVertexNormals();
+    const gh = HASTES[lado] || (HASTES[lado] = fixa(geoHaste(lado)));
     const haste = new THREE.Group(); haste.name = 'haste';
     haste.add(new THREE.Mesh(gh, mat.haste));
     const face = lado * 0.032;
@@ -198,7 +209,23 @@ export function trocarOculos(pai, opts) {
   if (velho) { novo.rotation.copy(velho.rotation); novo.position.copy(velho.position); novo.scale.copy(velho.scale); pai.remove(velho); descartar(velho); }
   pai.add(novo); return novo;
 }
-export function descartar(obj) { obj.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+export function descartar(obj) { obj.traverse((o) => { if (o.geometry && !o.geometry.userData.fixa) o.geometry.dispose(); }); }
+
+// ---------- trabalho pesado sem travar a página ----------
+const tarefas = []; let ocupado = false;
+function proxima() {
+  const f = tarefas.shift(); if (!f) { ocupado = false; return; }
+  const ir = () => { try { f(); } finally { proxima(); } };
+  if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 500 }); else setTimeout(ir, 40);
+}
+// roda uma tarefa por vez, nos intervalos em que o navegador está livre
+export function quandoLivre(fn) { tarefas.push(fn); if (!ocupado) { ocupado = true; proxima(); } }
+export const quadro = () => new Promise((r) => requestAnimationFrame(() => r()));
+// só chama fn quando o elemento está chegando perto da tela
+export function pertoDaTela(el, fn, margem = '100%') {
+  if (!('IntersectionObserver' in window)) { fn(); return; }
+  const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: margem + ' 0px' }); io.observe(el);
+}
 
 // ---------- ambiente de estúdio (reflexos) ----------
 export function ambiente(renderer) {
@@ -263,5 +290,8 @@ export function fotografar(opts, { w = 480, h = 320, vista = 'tres-quartos', zoo
   else if (vista === 'frente') o.rotation.set(0.05, 0, 0);
   else if (vista === 'perfil') o.rotation.set(0, -Math.PI / 2, 0);
   scene.add(o); renderer.render(scene, camera); scene.remove(o); descartar(o);
-  return (fotos[k] = c.toDataURL('image/png'));
+  return (fotos[k] = c.toDataURL('image/webp', 0.92));
 }
+export const VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// a foto é gerada depois, sem segurar a abertura da página
+export function fotoDepois(img, opts, cfg) { quandoLivre(() => { const f = fotografar(opts, cfg); if (f) img.src = f; }); }

@@ -26,14 +26,14 @@ export const LOJAS = [
     id: 'cj', marca: 'Visionari', curto: 'Cidade Jardim', local: 'Shopping Cidade Jardim',
     desc: 'Curadoria de eyewear independente.',
     endereco: 'Av. Magalhães de Castro, 12.000 — Cidade Jardim', cep: 'São Paulo/SP — CEP 05676-900',
-    foto: 'img/marca/loja-visionari.jpg',
+    foto: 'img/marca/loja-visionari.webp',
     mapa: 'https://www.google.com/maps/dir/?api=1&destination=Shopping%20Cidade%20Jardim%2C%20Av.%20Magalh%C3%A3es%20de%20Castro%2C%2012000%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%2005676-900',
   },
   {
     id: 'ig', marca: 'Illesteva', curto: 'Iguatemi', local: 'Shopping Iguatemi São Paulo',
     desc: 'Experiência dedicada à marca.',
     endereco: 'Av. Brig. Faria Lima, 2.232 — Piso térreo — Jardim Paulistano', cep: 'São Paulo/SP — CEP 01489-900',
-    foto: 'img/marca/loja-illesteva.jpg',
+    foto: 'img/marca/loja-illesteva.webp',
     mapa: 'https://www.google.com/maps/dir/?api=1&destination=Shopping%20Iguatemi%20S%C3%A3o%20Paulo%2C%20Av.%20Brigadeiro%20Faria%20Lima%2C%202232%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%2001489-900',
   },
 ];

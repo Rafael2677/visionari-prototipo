@@ -17,6 +17,14 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
 <link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/estoque.js">
+<link rel="modulepreload" href="js/dados.js">
+<link rel="modulepreload" href="js/home.js">
+<link rel="modulepreload" href="js/oculos3d.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
 </head>
@@ -26,7 +34,7 @@
 <!-- 1 · Abertura: o cursor (ou o dedo) revela, como líquido, a cor que está por baixo -->
 <section class="heroi" id="inicio">
   <canvas class="heroi-gl" aria-hidden="true"></canvas>
-  <img class="heroi-reserva" src="img/light/redondo-azul-cristal-fosco-com-marrom-tartaruga-sol.jpg" alt="Óculos redondo azul cristal fosco com marrom tartaruga, com caixa, estojo de feltro e flanela" width="1200" height="863">
+  <img class="heroi-reserva" src="img/light/redondo-azul-cristal-fosco-com-marrom-tartaruga-sol.webp" alt="Óculos redondo azul cristal fosco com marrom tartaruga, com caixa, estojo de feltro e flanela" width="1200" height="863">
   <div class="heroi-texto">
     <p class="olho" data-b="olho">Curadoria de eyewear independente</p>
     <h1 class="d linhas visto" data-b="titulo"><span>Um olhar</span><span>diferente</span><span>começa por aqui.</span></h1>
@@ -51,13 +59,13 @@
     </article>
     <article class="voo-parada" data-de="0.26" data-ate="0.46">
       <img class="voo-foto" src="img/illesteva/telluride-havana-brown.webp" alt="Illesteva Telluride Havana" loading="lazy" width="800" height="800">
-      <img class="voo-marca" src="img/marca/illesteva.png" alt="Illesteva" width="320" height="99" loading="lazy">
+      <img class="voo-marca" src="img/marca/illesteva.webp" alt="Illesteva" width="320" height="99" loading="lazy">
       <h2 class="d2">New York attitude.<br>European craftsmanship.</h2>
       <p>Nascida no coração de Nova York e produzida artesanalmente na Itália e na França, a Illesteva combina referências contemporâneas com técnicas tradicionais de fabricação.</p>
       <a class="btn claro seta" href="colecao.html?marca=illesteva">Explorar Illesteva</a>
     </article>
     <article class="voo-parada" data-de="0.55" data-ate="0.76">
-      <img class="voo-foto" src="img/light/quadrado-tartaruga-amarela-leitosa-fosca-leitura-armacao.jpg" alt="Óculos quadrado tartaruga amarela" loading="lazy" width="1200" height="675">
+      <img class="voo-foto" src="img/light/quadrado-tartaruga-amarela-leitosa-fosca-leitura-armacao.webp" alt="Óculos quadrado tartaruga amarela" loading="lazy" width="1200" height="675">
       <p class="olho">A linha da casa</p>
       <h2 class="d2">Leve no olhar.</h2>
       <p>Óculos de sol e de leitura em três formatos, redondo, panto e quadrado, e em seis cores de acabamento fosco. Cada par vem no kit: caixa, estojo de feltro e flanela.</p>
@@ -104,15 +112,15 @@
 <!-- 4 · As marcas -->
 <section class="marcas" aria-label="Marcas">
   <a class="marca-painel escuro" href="colecao.html?marca=illesteva">
-    <div class="recorte" data-recorte="cima"><img src="img/marca/loja-illesteva.jpg" alt="Loja Illesteva no Shopping Iguatemi São Paulo" loading="lazy" width="1400" height="1050"></div>
+    <div class="recorte" data-recorte="cima"><img src="img/marca/loja-illesteva.webp" alt="Loja Illesteva no Shopping Iguatemi São Paulo" loading="lazy" width="1400" height="1050"></div>
     <div class="marca-texto">
-      <img src="img/marca/illesteva.png" alt="Illesteva" width="300" height="93" loading="lazy" class="inv">
+      <img src="img/marca/illesteva.webp" alt="Illesteva" width="300" height="93" loading="lazy" class="inv">
       <p>Produzida artesanalmente na Itália e na França. De R$ 1.899 a R$ 4.000.</p>
       <span class="btn claro seta">Explorar Illesteva</span>
     </div>
   </a>
   <a class="marca-painel sol" href="ozi.html" data-tunel="ozi">
-    <div class="recorte" data-recorte="circulo"><img src="img/estudos/estudo-caixa-estojo.jpg" alt="Estudo de embalagem: caixa amarela e estojo de feltro" loading="lazy" width="1122" height="1402"></div>
+    <div class="recorte" data-recorte="circulo"><img src="img/estudos/estudo-caixa-estojo.webp" alt="Estudo de embalagem: caixa amarela e estojo de feltro" loading="lazy" width="1122" height="1402"></div>
     <div class="marca-texto">
       <span class="logo-ozi grande" data-marca="min">ozi</span>
       <p>A marca da casa. Óculos de leitura e de sol, a partir de R$ 399.</p>
@@ -156,7 +164,6 @@
 </section>
 
 </main>
-<script src="vendor/gsap.min.js" defer></script>
 <script type="module" src="js/ui.js"></script>
 <script type="module" src="js/home.js"></script>
 </body>

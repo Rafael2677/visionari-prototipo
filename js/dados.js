@@ -37,8 +37,8 @@ function fotosLight(formato, cor, tipo) {
   const c = arquivoCor[cor], base = 'img/light/';
   // no site, as fotos de kit do panto/quadrado "tartaruga marrom" têm outro nome de arquivo
   const kitCor = (cor === 'tartaruga-marrom' && formato !== 'redondo') ? 'marrom-leitoso-fosco' : c;
-  const kit = `${base}${formato}-${kitCor}-${tipo}.jpg`;
-  if (formato === 'quadrado') return [`${base}quadrado-${c}-${tipo}-armacao.jpg`, kit];
+  const kit = `${base}${formato}-${kitCor}-${tipo}.webp`;
+  if (formato === 'quadrado') return [`${base}quadrado-${c}-${tipo}-armacao.webp`, kit];
   return [kit];
 }
 

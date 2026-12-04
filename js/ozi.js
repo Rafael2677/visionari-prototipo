@@ -1,5 +1,5 @@
 // Mundo da marca própria: partículas, óculos com inércia, cilindro de cores, kit.
-import { THREE, criarOculos, trocarOculos, montar, fotografar, temWebGL, CELULAR, quandoVisivel } from './oculos3d.js';
+import { THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, VAZIA, quandoLivre, pertoDaTela, temWebGL, CELULAR, quandoVisivel } from './oculos3d.js';
 import { $, $$, CALMO, observarRecortes, aviseMe, mostrarReserva } from './ui.js';
 import { MARCA, PALETA, whats, brl } from './config.js';
 import { CORES, CORES_ESTUDO, FORMATOS, GRAUS } from './dados.js';
@@ -135,13 +135,14 @@ function cilindro() {
   const el = $('#cilindro'), eixo = $('.cilindro-eixo', el), nome = $('#cilindro-nome'), sec = $('.cores-sec');
   const N = CORES_ESTUDO.length, PASSO = 360 / N;
   eixo.innerHTML = CORES_ESTUDO.map((c, i) => {
-    const p = c.produto && achar(c.produto), foto = fotografar({ formato: 'redondo', cor: c.modelo, lente: 'leitura' }, { w: 480, h: 300, zoom: 1.35 });
+    const p = c.produto && achar(c.produto), foto = temWebGL;
     return `<article class="face" style="--i:${i};--c:${c.hex}" data-i="${i}">
-      <div class="face-foto">${foto ? `<img src="${foto}" alt="Óculos redondo ${c.nome} (modelo 3D)" width="480" height="300">` : `<span class="bola"></span>`}</div>
+      <div class="face-foto">${foto ? `<img src="${VAZIA}" data-cor="${c.modelo}" alt="Óculos redondo ${c.nome} (modelo 3D)" width="480" height="300">` : `<span class="bola"></span>`}</div>
       <h3>${c.nome}</h3>
       ${p ? `<p>${p.nome.split(' — ').slice(0, 2).join(' · ')}</p><a class="btn marrom" href="produto.html?id=${p.id}">Ver a peça</a>`
         : `<p>Cor do estudo, ainda sem peça no catálogo.</p><button class="btn" type="button" data-avise="${c.nome}">Avise-me quando chegar</button>`}
     </article>`; }).join('');
+  $$('img[data-cor]', eixo).forEach((img) => fotoDepois(img, { formato: 'redondo', cor: img.dataset.cor, lente: 'leitura' }, { w: 480, h: 300, zoom: 1.35 }));
   let ang = 0, vel = 0, alvo = null, pegou = false, x0 = 0, a0 = 0, ultX = 0, ultT = 0, arrastou = false, raf = 0;
   const raio = () => { const w = $('.face', eixo).offsetWidth; return Math.round((w / 2) / Math.tan(Math.PI / N) + 26); };
   const pintar = () => {
@@ -175,9 +176,9 @@ function cilindro() {
 
 function formatos() {
   $('#formatos').innerHTML = Object.entries(FORMATOS).map(([id, f], i) => {
-    const foto = fotografar({ formato: id, cor: ['oliva', 'tartaruga-marrom', 'vinho'][i], lente: 'leitura' }, { w: 480, h: 300, vista: 'frente' });
+    const foto = temWebGL;
     const n = todos().filter((p) => p.formato === id).length;
-    return `<a class="formato surge" style="--d:${i * 0.1}s" href="colecao.html?formato=${id}">${foto ? `<img src="${foto}" alt="Armação ${f.nome.toLowerCase()} (modelo 3D)" width="480" height="300">` : ''}<h3 class="o2">${f.nome}</h3><p>${n} peças no catálogo</p><span class="seta">Ver</span></a>`;
+    return `<a class="formato surge" style="--d:${i * 0.1}s" href="colecao.html?formato=${id}">${foto ? `<img src="${VAZIA}" data-f="${id}" data-c="${['oliva', 'tartaruga-marrom', 'vinho'][i]}" alt="Armação ${f.nome.toLowerCase()} (modelo 3D)" width="480" height="300">` : ''}<h3 class="o2">${f.nome}</h3><p>${n} peças no catálogo</p><span class="seta">Ver</span></a>`;
   }).join('');
 }
 
@@ -212,4 +213,7 @@ function kit() {
   aoMudar(pintar); pintar();
 }
 $('#revenda-zap').href = whats(`Olá! Tenho uma loja e gostaria de saber como revender a ${MARCA.nome}.`);
-jeito(); observarRecortes(); troca(); arena(); cilindro(); formatos(); kit(); observarRecortes();
+jeito(); observarRecortes(); troca(); cilindro(); formatos(); observarRecortes();
+$$('#formatos img[data-f]').forEach((img) => fotoDepois(img, { formato: img.dataset.f, cor: img.dataset.c, lente: 'leitura' }, { w: 480, h: 300, vista: 'frente' }));
+// o que está mais abaixo só é montado quando chega perto da tela ou quando o navegador está livre
+pertoDaTela($('.arena'), arena); quandoLivre(kit);
