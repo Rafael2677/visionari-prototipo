@@ -272,10 +272,13 @@ export function quandoVisivel(el, fn) {
 
 // ---------- fotos geradas do modelo (para cartões e seletores) ----------
 let estudio = null; const fotos = {};
-export function fotografar(opts, { w = 480, h = 320, vista = 'tres-quartos', zoom = 1 } = {}) {
+export function fotografar(opts, cfg = {}) {
   if (!temWebGL) return null;
-  const k = JSON.stringify([opts, w, h, vista, zoom]);
+  const k = JSON.stringify([opts, cfg.w || 480, cfg.h || 320, cfg.vista || 'tres-quartos', cfg.zoom || 1]);
   if (fotos[k]) return fotos[k];
+  return (fotos[k] = desenhar(opts, cfg).toDataURL('image/png'));
+}
+function desenhar(opts, { w = 480, h = 320, vista = 'tres-quartos', zoom = 1 } = {}) {
   if (!estudio) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const renderer = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
@@ -283,15 +286,23 @@ export function fotografar(opts, { w = 480, h = 320, vista = 'tres-quartos', zoo
     estudio = { c, renderer, scene, camera: new THREE.PerspectiveCamera(26, 1, 0.1, 50) };
   }
   const { c, renderer, scene, camera } = estudio;
-  renderer.setPixelRatio(1); renderer.setSize(w * 2, h * 2, false);
+  const esc = CELULAR ? 1.5 : 2; renderer.setPixelRatio(1); renderer.setSize(w * esc, h * esc, false);
   camera.aspect = w / h; camera.position.set(0, 0.02, 8.6 / zoom / Math.min(1, camera.aspect / 1.5)); camera.updateProjectionMatrix();
   const o = criarOculos(opts);
   if (vista === 'tres-quartos') o.rotation.set(0.14, -0.55, 0);
   else if (vista === 'frente') o.rotation.set(0.05, 0, 0);
   else if (vista === 'perfil') o.rotation.set(0, -Math.PI / 2, 0);
   scene.add(o); renderer.render(scene, camera); scene.remove(o); descartar(o);
-  return (fotos[k] = c.toDataURL('image/webp', 0.92));
+  return c;
 }
 export const VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 // a foto é gerada depois, sem segurar a abertura da página
-export function fotoDepois(img, opts, cfg) { quandoLivre(() => { const f = fotografar(opts, cfg); if (f) img.src = f; }); }
+export function fotoDepois(img, opts, cfg = {}) {
+  quandoLivre(() => {
+    if (!temWebGL) return;
+    const k = JSON.stringify([opts, cfg.w || 480, cfg.h || 320, cfg.vista || 'tres-quartos', cfg.zoom || 1]);
+    if (fotos[k]) { img.src = fotos[k]; return; }
+    desenhar(opts, cfg); // renderiza no estúdio; a compressão da imagem acontece fora da linha principal
+    estudio.c.toBlob((b) => { if (b) img.src = fotos[k] = URL.createObjectURL(b); }, 'image/png');
+  });
+}

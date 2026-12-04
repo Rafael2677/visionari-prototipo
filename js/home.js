@@ -1,6 +1,6 @@
 // Home da Visionari: cursor líquido, travessia 3D, estoque por loja (gênio) e lojas.
-import { THREE, criarOculos, ambiente, luzes, temWebGL, CELULAR, DPR, quandoVisivel, quandoLivre, PIVO, centroLente } from './oculos3d.js';
-import { $, $$, CALMO, cartao, observarRecortes } from './ui.js';
+import { $, $$, CALMO, CELULAR, temWebGL, carregar3D, cartao, observarRecortes } from './ui.js';
+let THREE, criarOculos, ambiente, luzes, DPR, quandoVisivel, quandoLivre, PIVO, centroLente; // chegam com o módulo 3D
 import { LOJAS, HORARIO, CANAIS, whats } from './config.js';
 import { de, visiveis, aoMudar, lerEstoque, banners } from './estoque.js';
 
@@ -294,4 +294,8 @@ function faixas() {
 faixas(); lojas(); hoje();
 // As cenas 3D só são montadas depois que o texto já está na tela.
 if (!temWebGL || CALMO) $('.voo').classList.add('sem-voo');
-requestAnimationFrame(() => setTimeout(() => { heroi(); if (temWebGL && !CALMO) quandoLivre(voo); }, 0));
+if (!temWebGL) $('.heroi').classList.add('sem-gl');
+else carregar3D().then((m) => {
+  ({ THREE, criarOculos, ambiente, luzes, DPR, quandoVisivel, quandoLivre, PIVO, centroLente } = m);
+  heroi(); if (!CALMO) quandoLivre(voo);
+}).catch(() => { $('.heroi').classList.add('sem-gl'); $('.voo').classList.add('sem-voo'); });

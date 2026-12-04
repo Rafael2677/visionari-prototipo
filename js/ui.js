@@ -4,6 +4,10 @@ import { MARCA, LOJAS, brl, whats } from './config.js';
 import { selo, de, achar as porId, nomeMarca, precoHtml, precoFinal, banners, aoMudar } from './estoque.js';
 
 export const CALMO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const CELULAR = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+export const temWebGL = (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; } })();
+// o módulo 3D é buscado só depois do primeiro desenho da página
+export const carregar3D = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(() => ok(import('./oculos3d.js')), 0)));
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const MUNDO = document.body.dataset.mundo || 'visionari';

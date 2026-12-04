@@ -1,6 +1,7 @@
 // Mundo da marca própria: partículas, óculos com inércia, cilindro de cores, kit.
-import { THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, VAZIA, quandoLivre, pertoDaTela, temWebGL, CELULAR, quandoVisivel } from './oculos3d.js';
-import { $, $$, CALMO, observarRecortes, aviseMe, mostrarReserva } from './ui.js';
+import { $, $$, CALMO, CELULAR, temWebGL, carregar3D, observarRecortes, aviseMe, mostrarReserva } from './ui.js';
+let THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, quandoLivre, pertoDaTela, quandoVisivel; // chegam com o módulo 3D
+const VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 import { MARCA, PALETA, whats, brl } from './config.js';
 import { CORES, CORES_ESTUDO, FORMATOS, GRAUS } from './dados.js';
 import { achar, selo, canais, precoFinal, aoMudar, todos } from './estoque.js';
@@ -142,7 +143,6 @@ function cilindro() {
       ${p ? `<p>${p.nome.split(' — ').slice(0, 2).join(' · ')}</p><a class="btn marrom" href="produto.html?id=${p.id}">Ver a peça</a>`
         : `<p>Cor do estudo, ainda sem peça no catálogo.</p><button class="btn" type="button" data-avise="${c.nome}">Avise-me quando chegar</button>`}
     </article>`; }).join('');
-  $$('img[data-cor]', eixo).forEach((img) => fotoDepois(img, { formato: 'redondo', cor: img.dataset.cor, lente: 'leitura' }, { w: 480, h: 300, zoom: 1.35 }));
   let ang = 0, vel = 0, alvo = null, pegou = false, x0 = 0, a0 = 0, ultX = 0, ultT = 0, arrastou = false, raf = 0;
   const raio = () => { const w = $('.face', eixo).offsetWidth; return Math.round((w / 2) / Math.tan(Math.PI / N) + 26); };
   const pintar = () => {
@@ -195,7 +195,7 @@ function kit() {
     $('#kit-estojo-cor').innerHTML = CORES_ESTUDO.map((c) => `<button type="button" data-v="${c.id}" style="--c:${c.estojo}" aria-label="Estojo ${c.nome}" aria-pressed="${c.id === est.estojo.id}"></button>`).join('');
     $('#kit-cor-nome').textContent = CORES[est.cor].nome; $('#kit-estojo-nome').textContent = est.estojo.nome;
     const p = achar(`${est.formato}-${est.cor}-leitura`);
-    const foto = fotografar({ formato: est.formato, cor: est.cor, lente: 'leitura' }, { w: 480, h: 240, vista: 'frente', zoom: 1.5 });
+    const foto = fotografar ? fotografar({ formato: est.formato, cor: est.cor, lente: 'leitura' }, { w: 480, h: 240, vista: 'frente', zoom: 1.5 }) : null;
     const img = $('#kit-oculos'); if (foto) img.src = foto; else if (p) img.src = p.fotos[0];
     $('#kit-estojo').style.setProperty('--c', est.estojo.estojo);
     $('.kit-laco').hidden = !est.presente; $('#kit-palco').classList.toggle('presente', est.presente);
@@ -213,7 +213,14 @@ function kit() {
   aoMudar(pintar); pintar();
 }
 $('#revenda-zap').href = whats(`Olá! Tenho uma loja e gostaria de saber como revender a ${MARCA.nome}.`);
+// Primeiro o que não depende do 3D: a troca de nome, os textos, o cilindro e os formatos.
 jeito(); observarRecortes(); troca(); cilindro(); formatos(); observarRecortes();
-$$('#formatos img[data-f]').forEach((img) => fotoDepois(img, { formato: img.dataset.f, cor: img.dataset.c, lente: 'leitura' }, { w: 480, h: 300, vista: 'frente' }));
-// o que está mais abaixo só é montado quando chega perto da tela ou quando o navegador está livre
-pertoDaTela($('.arena'), arena); quandoLivre(kit);
+const semGL = () => { $('.arena').classList.add('sem-gl'); kit(); };
+if (!temWebGL) semGL();
+else carregar3D().then((m) => {
+  ({ THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, quandoLivre, pertoDaTela, quandoVisivel } = m);
+  // as fotos geradas do modelo entram uma a uma, nos intervalos livres
+  $$('#cilindro img[data-cor]').forEach((img) => fotoDepois(img, { formato: 'redondo', cor: img.dataset.cor, lente: 'leitura' }, { w: 480, h: 300, zoom: 1.35 }));
+  $$('#formatos img[data-f]').forEach((img) => fotoDepois(img, { formato: img.dataset.f, cor: img.dataset.c, lente: 'leitura' }, { w: 480, h: 300, vista: 'frente' }));
+  pertoDaTela($('.arena'), arena); quandoLivre(kit);
+}).catch(semGL);

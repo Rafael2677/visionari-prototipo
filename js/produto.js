@@ -1,6 +1,6 @@
 // Página de produto: giro 3D, opções, estoque por loja, reserva, presente, avise-me.
-import { THREE, criarOculos, trocarOculos, montar, temWebGL, CELULAR, quandoVisivel } from './oculos3d.js';
-import { $, $$, CALMO, aviso, cartao, porNaSacola, aviseMe, mostrarReserva, observarRecortes } from './ui.js';
+let THREE, criarOculos, trocarOculos, montar, quandoVisivel; // chegam com o módulo 3D
+import { $, $$, CALMO, temWebGL, carregar3D, aviso, cartao, porNaSacola, aviseMe, mostrarReserva, observarRecortes } from './ui.js';
 import { MARCA, LOJAS } from './config.js';
 import { CORES, FORMATOS, GRAUS, DESTAQUE_ID } from './dados.js';
 import { achar, todos, visiveis, canais, de, total, precoHtml, nomeMarca, aoMudar } from './estoque.js';
@@ -32,6 +32,7 @@ function montarVisor() {
     camera.position.set(alvo.x, alvo.y, alvo.z * (alvo.z > 5 ? estreito : 1)); camera.lookAt(alvo.x, alvo.y, 0);
     renderer.render(scene, camera);
   });
+  palco.classList.add('com-gl');
   visor = {
     ir(v) {
       const d = { ...VISTAS[v] }; if (!VISTAS[v]) return;
@@ -124,5 +125,7 @@ $('#p-reservar').addEventListener('click', () => {
 });
 
 pintar(); abas(); observarRecortes(); aoMudar(pintar);
-requestAnimationFrame(() => setTimeout(() => { montarVisor(); abas(); }, 0)); // o 3D entra depois do texto
+// o 3D entra depois que a ficha do produto já está na tela
+if (!temWebGL || !ehLinha()) { $('.visor-palco').classList.add('so-foto'); abas(); }
+else carregar3D().then((m) => { ({ THREE, criarOculos, trocarOculos, montar, quandoVisivel } = m); montarVisor(); abas(); }).catch(() => { $('.visor-palco').classList.add('so-foto'); abas(); });
 if (location.hash === '#reservar') setTimeout(() => $('#reservar').scrollIntoView({ block: 'center' }), 400);
