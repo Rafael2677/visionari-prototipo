@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visionari — Curadoria de eyewear independente</title>
+<meta name="description" content="Óculos de sol e de grau de marcas independentes, selecionados para quem enxerga além do óbvio. Veja o que está hoje em cada loja.">
+<meta name="theme-color" content="#0d0d0c">
+<meta property="og:title" content="Visionari — protótipo do novo site">
+<meta property="og:description" content="Curadoria de eyewear independente, com o que está hoje em cada loja.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://rafael2677.github.io/visionari-prototipo/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body data-mundo="visionari" data-pagina="inicio">
+<main>
+
+<!-- 1 · Abertura: o cursor (ou o dedo) revela, como líquido, a cor que está por baixo -->
+<section class="heroi" id="inicio">
+  <canvas class="heroi-gl" aria-hidden="true"></canvas>
+  <img class="heroi-reserva" src="img/light/redondo-azul-cristal-fosco-com-marrom-tartaruga-sol.jpg" alt="Óculos redondo azul cristal fosco com marrom tartaruga, com caixa, estojo de feltro e flanela" width="1200" height="863">
+  <div class="heroi-texto">
+    <p class="olho" data-b="olho">Curadoria de eyewear independente</p>
+    <h1 class="d linhas visto" data-b="titulo"><span>Um olhar</span><span>diferente</span><span>começa por aqui.</span></h1>
+    <p class="lead" data-b="texto">Descubra uma curadoria de eyewear independente, autoral e feita para quem não precisa seguir o óbvio.</p>
+    <div class="acoes">
+      <a class="btn claro" href="colecao.html" data-b="botao">Explorar coleção</a>
+      <a class="btn" href="#hoje">O que tem hoje nas lojas</a>
+    </div>
+  </div>
+  <p class="heroi-dica" aria-hidden="true"><span class="so-mouse">Passe o cursor: tem cor por baixo</span><span class="so-toque">Arraste o dedo: tem cor por baixo</span></p>
+  <a class="heroi-estoque" href="#hoje"><i></i><span id="heroi-estoque">Estoque de hoje, loja por loja</span></a>
+</section>
+
+<!-- 2 · Travessia: a câmera voa entre as peças enquanto as seções passam -->
+<section class="voo" id="curadoria" aria-label="A curadoria">
+  <div class="voo-palco">
+    <canvas class="voo-gl" aria-hidden="true"></canvas>
+    <article class="voo-parada" data-de="0" data-ate="0.2">
+      <p class="olho">World’s Coolest Frames</p>
+      <h2 class="d2">Não escolhemos pelo nome.<br>Escolhemos pela história.</h2>
+      <p>Buscamos marcas que tenham identidade, propósito e liberdade criativa. Designers independentes, materiais especiais, processos cuidadosos e formas que não precisam seguir tendências para chamar atenção.</p>
+    </article>
+    <article class="voo-parada" data-de="0.26" data-ate="0.46">
+      <img class="voo-foto" src="img/illesteva/telluride-havana-brown.webp" alt="Illesteva Telluride Havana" loading="lazy" width="800" height="800">
+      <img class="voo-marca" src="img/marca/illesteva.png" alt="Illesteva" width="320" height="99" loading="lazy">
+      <h2 class="d2">New York attitude.<br>European craftsmanship.</h2>
+      <p>Nascida no coração de Nova York e produzida artesanalmente na Itália e na França, a Illesteva combina referências contemporâneas com técnicas tradicionais de fabricação.</p>
+      <a class="btn claro seta" href="colecao.html?marca=illesteva">Explorar Illesteva</a>
+    </article>
+    <article class="voo-parada" data-de="0.55" data-ate="0.76">
+      <img class="voo-foto" src="img/light/quadrado-tartaruga-amarela-leitosa-fosca-leitura-armacao.jpg" alt="Óculos quadrado tartaruga amarela" loading="lazy" width="1200" height="675">
+      <p class="olho">A linha da casa</p>
+      <h2 class="d2">Leve no olhar.</h2>
+      <p>Óculos de sol e de leitura em três formatos, redondo, panto e quadrado, e em seis cores de acabamento fosco. Cada par vem no kit: caixa, estojo de feltro e flanela.</p>
+      <a class="btn claro seta" href="colecao.html?marca=propria">Ver a linha</a>
+    </article>
+    <article class="voo-parada final" data-de="0.9" data-ate="1.01">
+      <p class="olho"><span data-marca-antiga>Visionari Light</span> mudou de nome</p>
+      <h2 class="o1">Agora é <span class="logo-ozi" data-marca="min">ozi</span></h2>
+      <p>A mesma linha, com nome, cor e mundo próprios.</p>
+      <a class="btn marrom seta" href="ozi.html" data-tunel="ozi">Entrar no mundo <span data-marca>Ozi</span></a>
+    </article>
+    <div class="voo-barra" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<!-- 3 · Estoque na hora, por loja -->
+<section class="hoje secao" id="hoje">
+  <div class="centro">
+    <header class="cab">
+      <div>
+        <p class="olho">Estoque na hora</p>
+        <h2 class="d2 linhas recorte-off surge"><span>Hoje nas lojas</span></h2>
+      </div>
+      <p class="lead surge">Veja o que está em cada loja agora, antes de sair de casa. E reserve para experimentar.</p>
+    </header>
+    <div class="hoje-abas" role="tablist" aria-label="Onde ver"></div>
+    <div class="grade hoje-grade" aria-live="polite"></div>
+    <div class="hoje-pe">
+      <a class="btn cheio seta" href="colecao.html">Ver a coleção inteira</a>
+      <span class="tag-demo">Quantidades de demonstração</span>
+    </div>
+  </div>
+</section>
+
+<!-- Banner de campanha: a equipe troca imagem, texto e link pelo painel -->
+<section class="campanha" id="campanha" hidden>
+  <div class="campanha-img recorte" data-recorte="diagonal"><img alt="" loading="lazy" width="1536" height="1024"></div>
+  <div class="campanha-texto">
+    <p class="olho"></p><h2 class="o2"></h2><p class="lead"></p>
+    <a class="btn marrom seta" href="#"></a>
+  </div>
+</section>
+
+<!-- 4 · As marcas -->
+<section class="marcas" aria-label="Marcas">
+  <a class="marca-painel escuro" href="colecao.html?marca=illesteva">
+    <div class="recorte" data-recorte="cima"><img src="img/marca/loja-illesteva.jpg" alt="Loja Illesteva no Shopping Iguatemi São Paulo" loading="lazy" width="1400" height="1050"></div>
+    <div class="marca-texto">
+      <img src="img/marca/illesteva.png" alt="Illesteva" width="300" height="93" loading="lazy" class="inv">
+      <p>Produzida artesanalmente na Itália e na França. De R$ 1.899 a R$ 4.000.</p>
+      <span class="btn claro seta">Explorar Illesteva</span>
+    </div>
+  </a>
+  <a class="marca-painel sol" href="ozi.html" data-tunel="ozi">
+    <div class="recorte" data-recorte="circulo"><img src="img/estudos/estudo-caixa-estojo.jpg" alt="Estudo de embalagem: caixa amarela e estojo de feltro" loading="lazy" width="1122" height="1402"></div>
+    <div class="marca-texto">
+      <span class="logo-ozi grande" data-marca="min">ozi</span>
+      <p>A marca da casa. Óculos de leitura e de sol, a partir de R$ 399.</p>
+      <span class="btn marrom seta">Entrar no mundo <span data-marca>Ozi</span></span>
+    </div>
+  </a>
+</section>
+
+<!-- 5 · Serviços novos -->
+<section class="ideias secao">
+  <div class="centro">
+    <p class="olho">Feito para escolher sem dúvida</p>
+    <h2 class="d2 surge">Mais do que uma vitrine</h2>
+    <div class="ideias-grade">
+      <a class="ideia surge" href="guia.html" style="--d:.05s"><b>01</b><h3>Qual é o meu grau?</h3><p>Um teste de leitura na tela, em dois minutos, para chegar à loja sabendo por onde começar.</p><span class="seta">Fazer o teste</span></a>
+      <a class="ideia surge" href="produto.html?id=redondo-azul-tartaruga-leitura#reservar" style="--d:.12s"><b>02</b><h3>Reservar para experimentar</h3><p>Veja em qual loja a peça está hoje e peça para separar. A equipe confirma pelo WhatsApp.</p><span class="seta">Ver como funciona</span></a>
+      <a class="ideia surge" href="ozi.html#kit" data-tunel="ozi" style="--d:.19s"><b>03</b><h3>Monte seu kit</h3><p>Escolha a armação e a cor do estojo de feltro. Para você ou para presentear.</p><span class="seta">Montar</span></a>
+      <a class="ideia surge" href="colecao.html#busca" style="--d:.26s"><b>04</b><h3>Busca por cor e formato</h3><p>Redondo, panto ou quadrado. Tartaruga, verde, azul, preto. Em dois toques.</p><span class="seta">Buscar</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Lojas -->
+<section class="lojas secao" id="lojas">
+  <div class="centro">
+    <header class="cab">
+      <div><p class="olho">Duas experiências. Uma mesma curadoria.</p><h2 class="d2 surge">Veja de perto.</h2></div>
+      <p class="lead surge">Alguns modelos precisam ser vistos, experimentados e sentidos pessoalmente. Encontre nossa curadoria em dois endereços em São Paulo.</p>
+    </header>
+    <div class="lojas-grade" id="lojas-grade"></div>
+  </div>
+</section>
+
+<!-- 7 · Manifesto -->
+<section class="manifesto secao">
+  <div class="centro">
+    <h2 class="d linhas recorte-texto surge"><span>O mundo está</span><span>cheio de óculos.</span></h2>
+    <p class="lead surge">Nós procuramos aqueles que têm algo a dizer. Para nós, eyewear é uma combinação de design, personalidade e descoberta.</p>
+    <a class="btn claro seta surge" href="colecao.html">Encontre o seu próximo olhar</a>
+  </div>
+</section>
+
+</main>
+<script src="vendor/gsap.min.js" defer></script>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>

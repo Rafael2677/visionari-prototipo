@@ -1,0 +1,118 @@
+/* Home da Visionari */
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.cab{display:grid;grid-template-columns:1.2fr 1fr;gap:24px 48px;align-items:end;margin-bottom:clamp(28px,4vw,56px)}
+.cab .olho{margin-bottom:14px}
+@media (max-width:760px){.cab{grid-template-columns:1fr}}
+
+/* ---------- abertura ---------- */
+.heroi{position:relative;height:100svh;min-height:600px;background:var(--tinta);color:#fff;overflow:hidden;display:flex;align-items:center;touch-action:pan-y}
+.heroi-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroi-reserva{display:none;position:absolute;right:0;top:50%;width:min(60vw,820px);transform:translateY(-50%);mix-blend-mode:screen;filter:invert(1) grayscale(1)}
+.heroi.sem-gl .heroi-gl{display:none}.heroi.sem-gl .heroi-reserva{display:block}
+.heroi-texto{position:relative;z-index:2;padding:calc(var(--cabeca,64px) + 12px) var(--lado) 40px;max-width:min(960px,100%);display:flex;flex-direction:column;gap:22px;pointer-events:none;mix-blend-mode:difference}
+.heroi-texto a{pointer-events:auto}
+.heroi-texto .d{font-size:clamp(50px,7.2vw,118px)}
+.heroi-dica{position:absolute;right:var(--lado);bottom:26px;z-index:2;font:600 12px/1 var(--texto);letter-spacing:.16em;text-transform:uppercase;mix-blend-mode:difference;transition:opacity .5s;display:flex;align-items:center;gap:10px}
+.heroi-dica::before{content:"";width:34px;height:34px;border-radius:50%;border:1.5px solid currentColor;animation:gota 2.4s var(--ease) infinite}
+@keyframes gota{50%{transform:scale(.6);border-radius:46% 54% 60% 40%}}
+.heroi.tocou .heroi-dica{opacity:0}
+.so-toque{display:none}
+@media (pointer:coarse){.so-toque{display:inline}.so-mouse{display:none}}
+.heroi-estoque{position:absolute;left:var(--lado);bottom:26px;z-index:2;display:flex;align-items:center;gap:10px;font:600 13px/1.2 var(--texto);text-decoration:none;color:#fff;background:rgba(13,13,12,.7);backdrop-filter:blur(8px);padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.2)}
+.heroi-estoque i{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:pisca 2s infinite;color:#3ddc84}
+@media (max-width:760px){
+  .heroi{align-items:flex-end}
+  .heroi-texto{padding-bottom:96px;gap:16px}
+  .heroi-texto .lead{font-size:15.5px}.heroi-texto .d{font-size:clamp(40px,11.6vw,50px)}
+  .heroi-dica{right:auto;left:var(--lado);top:auto;bottom:calc(100% - var(--cabeca,64px) - 46px);font-size:10px;letter-spacing:.12em}.heroi-dica::before{width:22px;height:22px}
+  .heroi-estoque{right:var(--lado);justify-content:center;font-size:12px}
+  .heroi-texto .btn{min-height:48px;padding:0 20px;font-size:14px}
+}
+
+/* ---------- travessia 3D ---------- */
+.voo{position:relative;height:560vh;background:var(--tinta);color:#fff}
+.voo-palco{position:sticky;top:0;height:100svh;overflow:hidden}
+.voo-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.voo-parada{position:absolute;left:var(--lado);right:var(--lado);top:50%;margin-top:-190px;max-width:620px;display:flex;flex-direction:column;gap:18px;align-items:flex-start;opacity:0;pointer-events:none;will-change:opacity,transform;text-shadow:0 2px 30px rgba(13,13,12,.9)}
+.voo-parada.ativa{pointer-events:auto}
+.voo-parada:not(.final)::before{content:"";position:absolute;inset:-70px -90px;z-index:-1;background:radial-gradient(closest-side,rgba(13,13,12,.92) 55%,rgba(13,13,12,0))}
+.voo-parada:nth-of-type(2){left:auto;margin-left:auto}
+.voo-parada p:not(.olho){max-width:48ch;font-size:clamp(15.5px,1.3vw,18px)}
+.voo-parada .voo-foto{display:none}
+.voo-marca{width:170px;filter:invert(1)}
+.voo-parada.final{left:0;right:0;max-width:none;align-items:center;text-align:center;color:var(--marrom);text-shadow:none;margin-top:-150px}
+.voo-barra{position:absolute;left:var(--lado);right:var(--lado);bottom:24px;height:2px;background:rgba(255,255,255,.2)}
+.voo-barra i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.voo.claro .voo-barra{background:rgba(42,26,18,.2)}.voo.claro .voo-barra i{background:var(--marrom)}
+@media (max-width:760px){.voo{height:480vh}.voo-parada{margin-top:-170px}.voo-parada:nth-of-type(2){left:var(--lado)}}
+/* sem WebGL ou com movimento reduzido: as paradas viram seções comuns */
+.voo.sem-voo{height:auto}
+.voo.sem-voo .voo-palco{position:static;height:auto;display:grid;gap:0}
+.voo.sem-voo .voo-gl,.voo.sem-voo .voo-barra{display:none}
+.voo.sem-voo .voo-parada{position:static;opacity:1!important;transform:none!important;pointer-events:auto;margin:0;max-width:none;padding:72px var(--lado)}
+.voo.sem-voo .voo-parada .voo-foto{display:block;width:min(520px,100%);border-radius:var(--raio)}
+.voo.sem-voo .voo-parada.final{background:var(--sol)}
+
+/* ---------- hoje nas lojas ---------- */
+.hoje-abas{display:flex;gap:8px;margin-bottom:26px;position:relative;z-index:2;overflow-x:auto;scrollbar-width:none;padding:2px}
+.hoje-abas button{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;border-radius:99px;border:1.5px solid var(--tinta);background:none;font:600 15px/1 var(--texto);white-space:nowrap;transition:background .25s,color .25s}
+.hoje-abas button b{font:700 12px/22px var(--texto);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--tinta);color:var(--papel)}
+.hoje-abas button[aria-selected=true]{background:var(--tinta);color:var(--papel)}
+.hoje-abas button[aria-selected=true] b{background:var(--sol);color:var(--marrom)}
+.hoje-grade{min-height:300px;position:relative}
+.hoje-grade [data-genio]{will-change:transform,clip-path}
+.hoje-pe{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:34px}
+.vazio{grid-column:1/-1;padding:40px 0;color:var(--cinza)}
+@media (max-width:600px){.grade{grid-template-columns:1fr 1fr}.cartao-info{padding:11px 12px 13px}.cartao-info h3{font-size:13px}.chip{font-size:9.5px;padding:6px 8px}.selo{font-size:11.5px}}
+
+/* ---------- campanha ---------- */
+.campanha{display:grid;grid-template-columns:1.25fr 1fr;background:var(--sol);color:var(--marrom)}
+.campanha[hidden]{display:none}
+.campanha-img{min-height:340px;background:#fff}
+.campanha-img img{width:100%;height:100%;object-fit:cover}
+.campanha-texto{padding:clamp(36px,6vw,90px) var(--lado);display:flex;flex-direction:column;gap:18px;justify-content:center;align-items:flex-start}
+@media (max-width:860px){.campanha{grid-template-columns:1fr}.campanha-img{min-height:0;aspect-ratio:3/2}}
+
+/* ---------- marcas ---------- */
+.marcas{display:grid;grid-template-columns:1fr 1fr}
+.marca-painel{position:relative;min-height:min(92vh,760px);display:flex;align-items:flex-end;text-decoration:none;overflow:hidden;color:#fff;background:var(--tinta)}
+.marca-painel>.recorte{position:absolute;inset:0}
+.marca-painel>.recorte img{width:100%;height:100%;object-fit:cover}
+.marca-painel.escuro>.recorte::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(13,13,12,.85))}
+.marca-painel.sol{background:var(--sol);color:var(--marrom);align-items:flex-start}
+.marca-painel.sol>.recorte{inset:auto -6% -8% auto;width:74%;height:auto;aspect-ratio:1122/1402;border-radius:50%;overflow:hidden}
+.marca-texto{position:relative;z-index:1;padding:clamp(26px,4vw,56px);display:flex;flex-direction:column;gap:16px;align-items:flex-start;max-width:440px}
+.marca-texto .inv{filter:invert(1);width:220px}
+.logo-ozi.grande{font-size:clamp(84px,11vw,170px)}
+@media (max-width:860px){.marcas{grid-template-columns:1fr}.marca-painel{min-height:78vh}}
+
+/* ---------- ideias ---------- */
+.ideias{background:var(--tinta);color:#fff}
+.ideias .d2{margin:14px 0 clamp(28px,4vw,54px)}
+.ideias-grade{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.2)}
+.ideia{padding:28px 24px 30px 0;margin-right:24px;border-bottom:1px solid rgba(255,255,255,.2);text-decoration:none;display:flex;flex-direction:column;gap:12px;transition:color .3s,opacity .8s,transform .9s var(--ease)}
+.ideia b{font:400 15px/1 var(--display);color:var(--sol);letter-spacing:.1em}
+.ideia h3{font:400 clamp(24px,2.3vw,32px)/1.05 var(--display);text-transform:uppercase}
+.ideia p{color:#bdbbb4;font-size:14.5px;flex:1}
+.ideia .seta{font:600 13.5px/1 var(--texto)}
+.ideia:hover{color:var(--sol)}
+@media (max-width:1000px){.ideias-grade{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.ideias-grade{grid-template-columns:1fr}.ideia{margin-right:0}}
+
+/* ---------- lojas ---------- */
+.lojas-grade{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,44px)}
+.loja{background:var(--branco);border-radius:var(--raio);overflow:hidden;display:flex;flex-direction:column}
+.loja .recorte{aspect-ratio:16/10;overflow:hidden}
+.loja .recorte img{width:100%;height:100%;object-fit:cover}
+.loja-texto{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;gap:12px}
+.loja-texto .d2{font-size:clamp(28px,3.4vw,46px)}
+.loja dl{margin:4px 0 8px;display:grid;gap:4px;font-size:14.5px}
+.loja dl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--linha);padding:6px 0}
+.loja dd{margin:0;font-weight:600}
+.loja .btn{min-height:46px;padding:0 18px;font-size:14px}
+@media (max-width:860px){.lojas-grade{grid-template-columns:1fr}}
+
+/* ---------- manifesto ---------- */
+.manifesto{background:var(--tinta);color:#fff;border-bottom:1px solid rgba(255,255,255,.14)}
+.manifesto .centro{display:flex;flex-direction:column;gap:26px;align-items:flex-start}
+.voo.claro .voo-palco{background:var(--sol)}

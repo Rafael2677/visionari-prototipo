@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qual é o meu grau? — {marca} · Visionari</title>
+<meta name="description" content="Um teste de leitura na tela para orientar a escolha do grau dos óculos de leitura. Não substitui a consulta com o oftalmologista.">
+<meta name="theme-color" content="#F4E9DD">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/loja.css">
+</head>
+<body data-mundo="ozi" data-pagina="guia">
+<main class="pagina">
+  <div class="guia">
+    <p class="olho">Guia de orientação</p>
+    <h1>Qual é o meu grau?</h1>
+    <p class="lead">Dois minutos, na tela do seu celular. O resultado é um ponto de partida para experimentar na loja.</p>
+    <p class="alerta"><b>Isto é uma orientação, não um exame.</b> Só o oftalmologista mede o seu grau. Se você sente dor de cabeça, vê embaçado de longe, tem graus diferentes em cada olho ou astigmatismo, marque uma consulta antes de comprar.</p>
+    <div class="passos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+
+    <section class="passo" data-passo="1">
+      <h2>1 · Ajuste a tela</h2>
+      <p>Encoste o <b>lado mais curto</b> de um cartão de banco ou de crédito na tela e mova o controle até a barra azul ficar da mesma largura. Assim as letras do teste saem no tamanho certo.</p>
+      <div class="cartao-ref" id="cartao-ref">lado mais curto do cartão</div>
+      <label><span class="sr">Tamanho do cartão na tela</span><input type="range" id="g-escala" min="120" max="330" step="1"></label>
+      <button class="btn marrom" type="button" data-ir="2">Pronto, está da mesma largura</button>
+    </section>
+
+    <section class="passo" data-passo="2" hidden>
+      <h2>2 · Leia sem óculos</h2>
+      <p>Segure o aparelho a uns <b>35 a 40 cm</b> dos olhos, a distância de ler um livro, em um lugar bem iluminado. Toque na <b>menor linha que você lê com conforto</b>, sem apertar os olhos.</p>
+      <ul class="linhas-teste" id="g-linhas"></ul>
+      <button class="btn fantasma" type="button" id="g-nenhuma">Não leio nenhuma com conforto</button>
+    </section>
+
+    <section class="passo" data-passo="3" hidden>
+      <p class="olho">Por onde começar</p>
+      <p class="resultado-grau" id="g-grau"></p>
+      <p id="g-texto"></p>
+      <p class="alerta">Orientação baseada em um teste de leitura simples. A tabela de tamanhos precisa ser validada por um profissional da área antes de ir ao ar. Procure um oftalmologista para confirmar o seu grau.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn marrom" id="g-ver" href="colecao.html?marca=propria&tipo=Receituário">Ver óculos de leitura</a><a class="btn whats" id="g-zap" target="_blank" rel="noopener" href="#">Experimentar na loja</a><button class="btn" type="button" data-ir="1">Refazer</button></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/guia.js"></script>
+</body>
+</html>

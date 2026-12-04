@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coleção — Visionari</title>
+<meta name="description" content="Toda a curadoria da Visionari, com busca por cor, formato e pela loja onde a peça está hoje.">
+<meta name="theme-color" content="#0d0d0c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/loja.css">
+</head>
+<body data-mundo="visionari" data-pagina="colecao">
+<main class="pagina">
+  <header class="col-cab">
+    <p class="olho">Coleção</p>
+    <h1 class="d2">Encontre o seu</h1>
+    <p class="lead">Busque por cor, formato ou pela loja onde a peça está hoje.</p>
+  </header>
+  <form class="filtros" id="busca" role="search" onsubmit="return false">
+    <label class="busca"><span class="sr">Buscar</span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" id="f-texto" placeholder="Ex.: redondo tartaruga, Telluride, verde…" autocomplete="off"></label>
+    <div class="linha" data-f="marca"><span>Marca</span><div class="ops"></div></div>
+    <div class="linha" data-f="tipo"><span>Tipo</span><div class="ops"></div></div>
+    <div class="linha" data-f="formato"><span>Formato</span><div class="ops"></div></div>
+    <div class="linha" data-f="cor"><span>Cor</span><div class="ops"></div></div>
+    <div class="linha" data-f="loja"><span>Tem hoje</span><div class="ops"></div></div>
+    <div class="linha" data-f="extra"><span>Mostrar</span><div class="ops"></div></div>
+  </form>
+  <div class="col-conta"><p id="col-conta" aria-live="polite"></p><button type="button" id="col-limpar">Limpar filtros</button></div>
+  <div class="grade" id="col-grade"></div>
+  <p class="nota" style="margin-top:28px">Protótipo: aqui estão as 24 peças da linha própria e uma seleção de 10 das cerca de 110 peças Illesteva do site atual. Quantidades por loja são de demonstração.</p>
+</main>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/colecao.js"></script>
+</body>
+</html>

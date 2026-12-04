@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equipe Visionari — painel interno</title>
+<meta name="theme-color" content="#0d0d0c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/marca/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/loja.css">
+</head>
+<body data-pagina="painel">
+<header class="eq-topo">
+  <img src="../img/marca/logo-white.png" alt="Visionari" width="640" height="227"><b>Equipe</b>
+  <a href="../index.html#hoje" target="vitrine">Abrir o site dos clientes ↗</a>
+</header>
+<div class="eq-porta" id="porta">
+  <div class="eq-porta-caixa">
+    <img src="../img/marca/logo-black.png" alt="Visionari" width="640" height="227">
+    <h1>Área da equipe</h1>
+    <p>Endereço separado do site dos clientes. É aqui que a equipe publica produtos, atualiza o estoque, cria promoções e troca os banners. O site dos clientes só mostra o resultado.</p>
+    <label class="campo"><span>Usuário</span><input type="text" value="vendedora.cidadejardim" disabled></label>
+    <label class="campo"><span>Senha</span><input type="text" value="••••••••" disabled></label>
+    <button class="btn cheio largo" type="button" id="porta-entrar">Entrar na demonstração</button>
+    <p class="nota">Demonstração: sem login de verdade. No projeto real, cada funcionário entra com o próprio usuário e senha, e este endereço não aparece em lugar nenhum do site.</p>
+  </div>
+</div>
+<main class="painel">
+  <header class="painel-cab">
+    <span class="tag-demo">Demonstração · dados fictícios</span>
+    <h1>Painel da equipe</h1>
+    <p>O que você muda aqui aparece no site dos clientes na mesma hora. Feito para usar no celular, no balcão.</p>
+    <label class="campo" style="max-width:320px"><span>Estou na loja</span>
+      <select id="minha-loja"><option value="cj">Visionari · Cidade Jardim</option><option value="ig">Illesteva · Iguatemi</option><option value="on">Estoque on-line</option></select></label>
+  </header>
+
+  <nav class="painel-abas" role="tablist" aria-label="Seções do painel">
+    <button role="tab" data-aba="estoque" aria-selected="true">Estoque</button>
+    <button role="tab" data-aba="produtos" aria-selected="false">Produtos</button>
+    <button role="tab" data-aba="promos" aria-selected="false">Promoções e novidades</button>
+    <button role="tab" data-aba="banners" aria-selected="false">Banners</button>
+  </nav>
+
+  <!-- ESTOQUE -->
+  <section id="aba-estoque">
+    <label class="busca"><span class="sr">Buscar peça</span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" id="e-busca" placeholder="Buscar peça pelo nome" autocomplete="off" style="background:#fff"></label>
+    <div id="e-lista" style="display:grid;gap:10px"></div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section id="aba-produtos" hidden>
+    <form class="caixa" id="novo-produto" onsubmit="return false">
+      <h2 id="np-titulo">Publicar produto novo</h2>
+      <div class="arquivo"><img class="previa-foto" id="np-previa" src="../img/marca/sem-foto.svg" alt="Prévia da foto"><label class="campo"><span>Foto (do celular ou do computador)</span><input type="file" id="np-foto" accept="image/*"></label></div>
+      <label class="campo"><span>Nome do produto</span><input type="text" id="np-nome" maxlength="90" placeholder="Ex.: Redondo — Vinho fosco — Leitura" required></label>
+      <div class="duas">
+        <label class="campo"><span>Marca</span><select id="np-marca"><option value="propria">Marca própria</option><option value="illesteva">Illesteva</option><option value="outra">Outra marca</option></select></label>
+        <label class="campo"><span>Tipo</span><select id="np-cat"><option>Receituário</option><option>Solar</option></select></label>
+      </div>
+      <div class="duas">
+        <label class="campo"><span>Preço (R$)</span><input type="number" id="np-preco" inputmode="decimal" min="1" step="0.01" placeholder="399" required></label>
+        <label class="campo"><span>Formato (opcional)</span><select id="np-formato"><option value="">—</option><option value="redondo">Redondo</option><option value="panto">Panto</option><option value="quadrado">Quadrado</option></select></label>
+      </div>
+      <label class="campo"><span>Descrição curta (opcional)</span><textarea id="np-desc" rows="2" maxlength="220"></textarea></label>
+      <div class="tres" id="np-estoque-campos">
+        <label class="campo"><span>Cidade Jardim</span><input type="number" id="np-cj" min="0" max="99" value="1" inputmode="numeric"></label>
+        <label class="campo"><span>Iguatemi</span><input type="number" id="np-ig" min="0" max="99" value="0" inputmode="numeric"></label>
+        <label class="campo"><span>On-line</span><input type="number" id="np-on" min="0" max="99" value="0" inputmode="numeric"></label>
+      </div>
+      <label class="marcar" id="np-novo-linha"><input type="checkbox" id="np-novo" checked> <span>Anunciar como "Chegou hoje"</span></label>
+      <div class="duas"><button class="btn cheio" type="submit" id="np-publicar">Publicar no site</button><button class="btn" type="button" id="np-cancelar" hidden>Cancelar edição</button></div>
+    </form>
+    <div class="caixa"><h2>Produtos no site <small id="p-conta"></small></h2>
+      <label class="busca"><span class="sr">Buscar</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="p-busca" placeholder="Buscar produto" autocomplete="off"></label>
+      <div id="p-lista" style="display:grid;gap:8px"></div></div>
+  </section>
+
+  <!-- PROMOÇÕES E NOVIDADES -->
+  <section id="aba-promos" hidden>
+    <form class="caixa" id="nova-promo" onsubmit="return false">
+      <h2>Criar promoção</h2>
+      <div class="duas">
+        <label class="campo"><span>Aplicar em</span><select id="pr-alvo"></select></label>
+        <label class="campo"><span>Desconto (%)</span><input type="number" id="pr-pct" min="1" max="90" value="15" inputmode="numeric"></label>
+      </div>
+      <label class="marcar"><input type="checkbox" id="pr-faixa" checked> <span>Anunciar na faixa amarela do topo do site</span></label>
+      <button class="btn cheio" type="submit">Colocar em promoção</button>
+    </form>
+    <div class="caixa"><h2>Promoções ativas <small id="pr-conta"></small></h2><div id="pr-lista" style="display:grid;gap:8px"></div></div>
+    <div class="caixa"><h2>Anunciar novidade</h2>
+      <p class="nota">Escolha uma peça: ela ganha o selo "Chegou hoje", vai para o começo da vitrine e, se quiser, para a faixa do topo.</p>
+      <label class="campo"><span>Peça</span><select id="nv-alvo"></select></label>
+      <label class="marcar"><input type="checkbox" id="nv-faixa" checked> <span>Anunciar também na faixa do topo</span></label>
+      <button class="btn cheio" type="button" id="nv-ok">Anunciar</button></div>
+  </section>
+
+  <!-- BANNERS -->
+  <section id="aba-banners" hidden>
+    <form class="caixa" id="b-faixa" onsubmit="return false">
+      <h2>Faixa de anúncio <small>a tira amarela no topo de todas as páginas</small></h2>
+      <div class="previa-faixa" id="bf-previa"></div>
+      <label class="marcar"><input type="checkbox" id="bf-ativo"> <span>Mostrar a faixa</span></label>
+      <label class="campo"><span>Texto</span><input type="text" id="bf-texto" maxlength="90"></label>
+      <label class="campo"><span>Ao tocar, abrir</span><select id="bf-link" data-links></select></label>
+      <button class="btn cheio" type="submit">Salvar faixa</button>
+    </form>
+    <form class="caixa" id="b-heroi" onsubmit="return false">
+      <h2>Banner de abertura <small>a primeira tela da home</small></h2>
+      <div class="previa-banner"><small id="bh-p-olho"></small><span class="t" id="bh-p-titulo"></span><span id="bh-p-texto" style="font-size:13px;opacity:.8"></span></div>
+      <label class="campo"><span>Linha pequena</span><input type="text" id="bh-olho" maxlength="60"></label>
+      <label class="campo"><span>Título (uma frase por linha, até 3)</span><textarea id="bh-titulo" rows="3" maxlength="80"></textarea></label>
+      <label class="campo"><span>Texto</span><textarea id="bh-texto" rows="2" maxlength="180"></textarea></label>
+      <div class="duas"><label class="campo"><span>Botão</span><input type="text" id="bh-botao" maxlength="28"></label><label class="campo"><span>O botão abre</span><select id="bh-link" data-links></select></label></div>
+      <button class="btn cheio" type="submit">Salvar abertura</button>
+    </form>
+    <form class="caixa" id="b-camp" onsubmit="return false">
+      <h2>Banner de campanha <small>no meio da home, com imagem</small></h2>
+      <div class="arquivo"><img class="previa-foto" id="bc-previa" alt="Prévia do banner"><label class="campo"><span>Trocar imagem</span><input type="file" id="bc-foto" accept="image/*"></label></div>
+      <label class="marcar"><input type="checkbox" id="bc-ativo"> <span>Mostrar o banner</span></label>
+      <div class="duas"><label class="campo"><span>Linha pequena</span><input type="text" id="bc-olho" maxlength="40"></label><label class="campo"><span>Botão</span><input type="text" id="bc-botao" maxlength="28"></label></div>
+      <label class="campo"><span>Título</span><input type="text" id="bc-titulo" maxlength="80"></label>
+      <label class="campo"><span>Texto</span><textarea id="bc-texto" rows="2" maxlength="180"></textarea></label>
+      <label class="campo"><span>O botão abre</span><select id="bc-link" data-links></select></label>
+      <button class="btn cheio" type="submit">Salvar campanha</button>
+    </form>
+    <button class="liga txt" type="button" id="b-padrao">Voltar os banners ao original</button>
+  </section>
+</main>
+<div class="painel-pe">
+  <span id="pe-resumo"></span>
+  <span style="display:flex;gap:8px"><button class="btn" type="button" id="pe-reset">Recomeçar demo</button><a class="btn claro" href="../index.html#hoje" target="vitrine">Ver o site</a></span>
+</div>
+<script type="module" src="../js/painel.js"></script>
+</body>
+</html>

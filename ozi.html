@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{marca} — óculos de leitura para uma vida mais leve · Visionari</title>
+<meta name="description" content="A linha própria da Visionari mudou de nome. Óculos de leitura e de sol em três formatos, com caixa, estojo de feltro e flanela.">
+<meta name="theme-color" content="#F4E9DD">
+<meta property="og:title" content="Ozi — a marca da casa · Visionari">
+<meta property="og:description" content="Óculos de leitura para uma vida mais leve.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://rafael2677.github.io/visionari-prototipo/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/ozi.css">
+</head>
+<body data-mundo="ozi" data-pagina="ozi">
+<main>
+
+<!-- 1 · O nome antigo se desfaz em partículas e se recompõe no novo -->
+<section class="troca" id="inicio">
+  <canvas class="troca-tela" aria-hidden="true"></canvas>
+  <h1 class="sr"><span data-marca-antiga>Visionari Light</span> agora é <span data-marca>Ozi</span></h1>
+  <div class="troca-texto">
+    <p class="olho">A linha da casa mudou de nome</p>
+    <p class="o2">Óculos de leitura para uma vida mais leve.</p>
+    <div class="acoes">
+      <a class="btn marrom" href="colecao.html?marca=propria">Ver os óculos</a>
+      <button class="btn" type="button" id="de-novo">Ver a troca de novo</button>
+    </div>
+  </div>
+  <p class="adesivo" aria-hidden="true">Nossos <b>reading glasses</b> agora chamam-se <b class="logo-ozi" data-marca="min">ozi</b></p>
+</section>
+
+<!-- 2 · Personalidade -->
+<section class="jeito" aria-label="Personalidade da marca">
+  <p class="olho surge">Do brand book</p>
+  <ul class="jeito-lista" id="jeito"></ul>
+  <p class="lead surge">Design contemporâneo, conforto no dia a dia e um espírito boêmio, com cores que combinam com o seu estilo.</p>
+</section>
+
+<!-- 3 · Pegue, gire, arremesse: o óculos tem inércia -->
+<section class="arena-sec" id="pegue">
+  <header class="cab">
+    <div><p class="olho">Leve de verdade</p><h2 class="o1 surge">Pegue. Gire.<br>Arremesse.</h2></div>
+    <p class="lead surge">Arraste o óculos e solte: ele continua girando, como um objeto leve na mão. Um toque rápido dá um peteleco.</p>
+  </header>
+  <div class="arena">
+    <canvas class="arena-gl" aria-label="Óculos em 3D que pode ser arrastado e arremessado"></canvas>
+    <img class="arena-reserva" src="img/light/redondo-azul-cristal-fosco-com-marrom-tartaruga-leitura.jpg" alt="Óculos redondo azul com tartaruga" loading="lazy" width="1200" height="863">
+    <div class="arena-barra">
+      <div class="pontos" id="arena-cores" role="group" aria-label="Cor da armação"></div>
+      <div class="chave" role="group" aria-label="Tipo de lente"><button type="button" data-lente="leitura" aria-pressed="true">Leitura</button><button type="button" data-lente="sol" aria-pressed="false">Sol</button></div>
+    </div>
+    <p class="foto-nota">Modelo 3D ilustrativo, feito a partir dos estudos de marca.</p>
+  </div>
+</section>
+
+<!-- 4 · Carrossel cilíndrico com as seis cores do estudo -->
+<section class="cores-sec" id="cores">
+  <header class="cab">
+    <div><p class="olho">Paleta do estudo de marca</p><h2 class="o1 surge">Seis cores.</h2></div>
+    <p class="lead surge">Gire o cilindro. Cada cor aponta para a peça do catálogo de hoje que mais se aproxima dela.</p>
+  </header>
+  <div class="cilindro" id="cilindro" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="As seis cores">
+    <div class="cilindro-eixo"></div>
+  </div>
+  <div class="cilindro-controle">
+    <button type="button" class="btn" data-giro="-1" aria-label="Cor anterior">←</button>
+    <p id="cilindro-nome" aria-live="polite"></p>
+    <button type="button" class="btn" data-giro="1" aria-label="Próxima cor">→</button>
+  </div>
+</section>
+
+<!-- 5 · Formatos -->
+<section class="formatos secao">
+  <div class="centro">
+    <p class="olho">Três formatos</p>
+    <h2 class="o1 surge">Redondo, panto<br>ou quadrado.</h2>
+    <div class="formatos-grade" id="formatos"></div>
+  </div>
+</section>
+
+<!-- 6 · O kit + monte o seu -->
+<section class="kit secao" id="kit">
+  <div class="centro">
+    <header class="cab">
+      <div><p class="olho">Cada par vem no kit</p><h2 class="o1 surge">Caixa, estojo de feltro e flanela.</h2></div>
+      <p class="lead surge">Monte o seu: escolha a armação e a cor do estojo. Para você, ou embrulhado para presente.</p>
+    </header>
+    <div class="kit-grade">
+      <div class="kit-palco" id="kit-palco">
+        <div class="kit-caixa"><span class="logo-ozi" data-marca="min">ozi</span><img id="kit-oculos" alt="" width="480" height="300"><small>reading glasses</small><i class="kit-fita"></i></div>
+        <div class="kit-estojo" id="kit-estojo"><span class="logo-ozi" data-marca="min">ozi</span></div>
+        <div class="kit-flanela"><span class="logo-ozi" data-marca="min">ozi</span></div>
+        <div class="kit-laco" hidden>Para presente</div>
+      </div>
+      <form class="kit-form" id="kit-form" onsubmit="return false">
+        <fieldset><legend>1 · Formato</legend><div class="chave" id="kit-formato"></div></fieldset>
+        <fieldset><legend>2 · Cor da armação <small id="kit-cor-nome"></small></legend><div class="pontos" id="kit-cor"></div></fieldset>
+        <fieldset><legend>3 · Grau</legend><div class="chave graus" id="kit-grau"></div><a class="link" href="guia.html">Não sei meu grau</a></fieldset>
+        <fieldset><legend>4 · Cor do estojo de feltro <small id="kit-estojo-nome"></small></legend><div class="pontos" id="kit-estojo-cor"></div>
+          <p class="nota">Ideia do protótipo: as cores de estojo vêm do estudo de marca e ainda serão definidas.</p></fieldset>
+        <label class="marcar"><input type="checkbox" id="kit-presente"> <span>É presente: embrulhar e incluir cartão</span></label>
+        <div class="kit-fim">
+          <p class="kit-preco"><span id="kit-nome"></span><b id="kit-valor"></b></p>
+          <p class="selo" id="kit-selo"><i></i><span></span></p>
+          <button class="btn whats largo" type="button" id="kit-reservar">Reservar este kit pelo WhatsApp</button>
+          <a class="btn largo" id="kit-ver" href="#">Ver a página da peça</a>
+        </div>
+      </form>
+    </div>
+    <div class="estudos">
+      <figure class="recorte" data-recorte="cima"><img src="img/estudos/estudo-seis-cores.jpg" alt="Estudo de marca: seis cores de armação com caixa e estojo" loading="lazy" width="1536" height="1024"><figcaption>Estudo de marca enviado pelo cliente. FOTO: trocar pela oficial.</figcaption></figure>
+      <figure class="recorte" data-recorte="diagonal"><img src="img/estudos/estudo-caixa-estojo.jpg" alt="Estudo de embalagem: caixa-gaveta amarela e estojo de feltro" loading="lazy" width="1122" height="1402"><figcaption>Estudo de embalagem. FOTO: trocar pela oficial.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Grau -->
+<section class="faixa-grau">
+  <div class="centro">
+    <h2 class="o1 surge">Qual é o meu grau?</h2>
+    <p class="lead surge">De +1,00 a +3,50. Um teste de leitura na tela ajuda você a saber por onde começar, antes de ir à loja.</p>
+    <a class="btn marrom seta surge" href="guia.html">Fazer o teste em dois minutos</a>
+  </div>
+</section>
+
+<!-- 8 · Revenda -->
+<section class="revenda secao" id="revenda">
+  <div class="centro">
+    <div>
+      <p class="olho">Para óticas e lojas</p>
+      <h2 class="o1 surge">Leve a <span data-marca>Ozi</span> para a sua vitrine.</h2>
+    </div>
+    <div class="revenda-texto surge">
+      <p class="lead">Tem uma ótica ou uma loja? Esta página recebe os pedidos de revenda e manda direto para a equipe comercial.</p>
+      <ul><li>Catálogo e tabela para lojistas: <b>a definir</b></li><li>Pedido mínimo e prazo: <b>a definir</b></li><li>Expositor de balcão: <b>a definir</b></li></ul>
+      <a class="btn sol seta" id="revenda-zap" href="#" target="_blank" rel="noopener">Quero revender</a>
+      <p class="nota">Ideia do protótipo. As condições entram quando o cliente definir.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="vendor/gsap.min.js" defer></script>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/ozi.js"></script>
+</body>
+</html>

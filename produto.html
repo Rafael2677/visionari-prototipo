@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Produto — Visionari</title>
+<meta name="theme-color" content="#0d0d0c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/loja.css">
+</head>
+<body data-mundo="visionari" data-pagina="produto">
+<main class="pagina">
+  <nav class="migalha" aria-label="Você está em"><a href="index.html">Início</a> / <a href="colecao.html">Coleção</a> / <span id="migalha"></span></nav>
+
+  <div class="produto">
+    <!-- 6 · 3D product flip: frente, perfil e a haste com o símbolo -->
+    <section class="visor" aria-label="Imagens do produto">
+      <div class="visor-palco">
+        <canvas class="visor-gl" aria-label="Óculos em 3D: arraste para girar"></canvas>
+        <img class="visor-foto" id="visor-foto" alt="" width="1200" height="863">
+        <p class="visor-dica">Arraste para girar</p>
+        <p class="foto-nota visor-nota">Modelo 3D ilustrativo. A foto oficial está na aba "Foto".</p>
+      </div>
+      <div class="visor-abas" role="tablist" aria-label="Vistas" id="visor-abas"></div>
+    </section>
+
+    <section class="ficha">
+      <p class="olho" id="p-marca"></p>
+      <h1 class="ficha-nome" id="p-nome"></h1>
+      <p class="ficha-codigo" id="p-codigo"></p>
+      <p class="ficha-preco preco" id="p-preco"></p>
+      <p id="p-desc"></p>
+
+      <div id="p-opcoes"></div>
+
+      <div class="compra">
+        <div class="qtd" role="group" aria-label="Quantidade"><button type="button" data-q="-1" aria-label="Menos">−</button><output id="p-qtd">1</output><button type="button" data-q="1" aria-label="Mais">+</button></div>
+        <button class="btn cheio" type="button" id="p-sacola">Adicionar à sacola</button>
+      </div>
+      <label class="marcar"><input type="checkbox" id="p-presente"> <span>É presente: embrulhar e incluir cartão</span></label>
+      <label class="campo" id="p-cartao" hidden><span>Mensagem do cartão (opcional)</span><textarea rows="2" maxlength="140" placeholder="Escreva aqui"></textarea></label>
+
+      <!-- Estoque na hora, por loja -->
+      <div class="onde" id="reservar">
+        <div class="onde-cab"><h2>Onde tem hoje</h2><span class="tag-demo">demonstração</span></div>
+        <ul id="p-canais"></ul>
+        <button class="btn whats largo" type="button" id="p-reservar">Reservar para experimentar na loja</button>
+        <button class="btn largo" type="button" id="p-avise" hidden>Avise-me quando chegar</button>
+        <p class="nota">A equipe confirma pelo WhatsApp e separa a peça. Sem pagamento antecipado.</p>
+      </div>
+
+      <ul class="selos-confianca">
+        <li><b>Produtos originais</b>Direto das marcas autorizadas, sem intermediários.</li>
+        <li><b>Troca facilitada</b>7 dias corridos para troca ou devolução.</li>
+        <li><b>Envio rápido</b>Envio em até 2 dias úteis. Prazo de entrega conforme os Correios.</li>
+        <li><b>Atendimento real</b>Fale com a nossa equipe pelo WhatsApp.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="no-kit" id="p-kit" hidden>
+    <div class="recorte" data-recorte="diagonal"><img id="p-kit-foto" alt="Kit: caixa, estojo de feltro e flanela" loading="lazy" width="1200" height="863"></div>
+    <div><p class="olho">O que vem junto</p><h2 class="d2">Caixa, estojo de feltro e flanela.</h2>
+      <p class="lead">Cada par vem no kit completo. A foto mostra a embalagem atual; a nova, com o nome <span data-marca>Ozi</span>, está em estudo.</p>
+      <a class="btn seta" href="ozi.html#kit" data-tunel="ozi">Montar meu kit</a></div>
+  </section>
+
+  <section class="relacionados"><h2 class="d2">Você também pode gostar</h2><div class="grade" id="p-rel"></div></section>
+</main>
+<script src="vendor/gsap.min.js" defer></script>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/produto.js"></script>
+</body>
+</html>
