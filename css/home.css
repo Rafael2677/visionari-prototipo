@@ -116,3 +116,9 @@
 .manifesto{background:var(--tinta);color:#fff;border-bottom:1px solid rgba(255,255,255,.14)}
 .manifesto .centro{display:flex;flex-direction:column;gap:26px;align-items:flex-start}
 .voo.claro .voo-palco{background:var(--sol)}
+
+/* um ponto de venda só: foto grande ao lado, texto ao centro */
+.lojas-grade.uma{grid-template-columns:1fr}
+.loja .recorte{position:relative}
+.foto-nota{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:99px;background:rgba(13,13,12,.72);color:#fff;font:500 11.5px/1 var(--texto);backdrop-filter:blur(6px)}
+@media (min-width:861px){.lojas-grade.uma .loja{display:grid;grid-template-columns:1.25fr 1fr}.lojas-grade.uma .loja .recorte{aspect-ratio:auto;min-height:440px}.lojas-grade.uma .loja-texto{justify-content:center;padding:clamp(28px,4vw,56px)}}

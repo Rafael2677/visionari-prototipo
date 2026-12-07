@@ -36,13 +36,13 @@ function resultado(grau, texto) {
   $('#g-grau').textContent = grau; $('#g-texto').textContent = texto;
   const numerico = /^\+/.test(grau);
   $('#g-ver').hidden = !numerico;
-  $('#g-zap').href = whats(numerico ? `Olá! Fiz o teste de leitura no site e a orientação foi começar pelo grau ${grau}. Gostaria de experimentar os óculos ${MARCA.nome} na loja.` : `Olá! Fiz o teste de leitura no site e gostaria de experimentar os óculos ${MARCA.nome} na loja.`);
+  $('#g-zap').href = whats(numerico ? `Olá! Fiz o teste de leitura no site e a orientação foi começar pelo grau ${grau}. Gostaria de experimentar os óculos ${MARCA.nome} no quiosque.` : `Olá! Fiz o teste de leitura no site e gostaria de experimentar os óculos ${MARCA.nome} na loja.`);
   ir(3);
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) ir(+b.dataset.ir); });
 $('#g-linhas').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const l = LINHAS[+b.dataset.i];
   if (!l.grau) resultado('Sem grau', 'Você leu a menor linha com conforto: talvez ainda não precise de óculos de leitura. Se sente cansaço ao ler, vale conversar com um oftalmologista.');
-  else resultado(l.grau, `Comece experimentando ${l.grau}. Na loja, prove também o grau logo acima e o logo abaixo: o certo é o que deixa a leitura confortável a 40 cm, sem esforço.`);
+  else resultado(l.grau, `Comece experimentando ${l.grau}. No quiosque, prove também o grau logo acima e o logo abaixo: o certo é o que deixa a leitura confortável a 40 cm, sem esforço.`);
 });
 $('#g-nenhuma').addEventListener('click', () => resultado('+3,50', 'Comece experimentando +3,50, o maior grau da linha. Como nenhuma linha ficou confortável, vale marcar uma consulta: pode ser que você precise de óculos feitos sob medida.'));

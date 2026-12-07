@@ -26,7 +26,7 @@ export function abrirFavoritos() {
       <label class="fav-comp"><input type="checkbox" ${comparar.includes(p.id) ? 'checked' : ''}><span>Comparar</span></label>
       <button data-tirar aria-label="Tirar dos favoritos">×</button></li>`; }).join('')}</ul>
     <button class="btn cheio largo" data-comparar ${comparar.length < 2 ? 'disabled' : ''}>Comparar ${comparar.length || ''}</button>
-    <button class="btn whats largo" data-separar>Pedir para ver estas peças na loja</button>`
+    <button class="btn whats largo" data-separar>Pedir para ver estas peças no quiosque</button>`
     : `<h2>Favoritos</h2><p>Toque no coração de uma peça para guardá-la aqui. A lista fica neste aparelho.</p>
     <a class="btn cheio" href="colecao.html">Ver a coleção</a><button class="btn" data-quiz>Encontre sua armação</button>`, 'lateral favs');
   f.addEventListener('change', (e) => {
@@ -105,11 +105,11 @@ export function concierge() {
   const favs = lista(), comFavs = favs.length ? `\nJá separei: ${favs.slice(0, 5).map((p) => p.nome).join('; ')}.` : '';
   const ops = [
     ['Quero ajuda para escolher', `Olá! Estou no site e queria ajuda da curadoria para escolher um óculos.${comFavs}`],
-    ['Quero ver uma peça na loja', `Olá! Queria passar na loja para experimentar.${comFavs}\nQual o melhor horário?`],
+    ['Quero ver uma peça no quiosque', `Olá! Queria passar no quiosque para experimentar.${comFavs}\nQual o melhor horário?`],
     ['É para presente', 'Olá! Estou procurando um óculos para presentear e queria uma sugestão.'],
     ['Tenho uma receita de grau', 'Olá! Tenho uma receita e queria saber quais armações vocês indicam.'],
   ];
-  folha(`<h2>Fale com a curadoria</h2><p>Quem responde é a equipe da loja, pelo WhatsApp. Escolha por onde começar: a mensagem já vai escrita.</p>
+  folha(`<h2>Fale com a curadoria</h2><p>Quem responde é a equipe do quiosque, pelo WhatsApp. Escolha por onde começar: a mensagem já vai escrita.</p>
     <div class="conc-ops">${ops.map(([t, m]) => `<a target="_blank" rel="noopener" href="${whats(m)}"><span>${t}</span><i aria-hidden="true">→</i></a>`).join('')}</div>
     <button class="btn" data-quiz>Prefiro responder três perguntas</button>`, 'conc');
 }

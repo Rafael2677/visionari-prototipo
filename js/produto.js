@@ -97,9 +97,9 @@ function pintar() {
   const btn = $('#p-sacola'); btn.disabled = s.on === 0; btn.textContent = s.on === 0 ? 'Indisponível on-line' : precisaGrau && !est.grau ? 'Escolha o grau' : 'Adicionar à sacola';
   $('#p-qtd').textContent = est.qtd;
   $('#p-canais').innerHTML = canais(p.id).map((c) => `<li class="${c.estado}"><i></i><b>${c.curto}</b><span>${c.texto}</span></li>`).join('');
-  const lojasCom = LOJAS.filter((l) => s[l.id] > 0);
+  const lojasCom = s.cj + s.ig > 0 ? LOJAS : [];
   $('#p-reservar').hidden = lojasCom.length === 0; $('#p-avise').hidden = lojasCom.length > 0;
-  $('#p-avise').textContent = t === 0 ? 'Avise-me quando chegar' : 'Avise-me quando chegar às lojas';
+  $('#p-avise').textContent = t === 0 ? 'Avise-me quando chegar' : 'Avise-me quando chegar ao quiosque';
   const kit = $('#p-kit'), fk = p.fotos.find((f) => f.includes('img/light/') && !f.includes('armacao'));
   kit.hidden = !fk; if (fk) $('#p-kit-foto').src = fk;
   const rel = visiveis().filter((x) => x.id !== p.id && x.marca === p.marca && (p.formato ? x.formato === p.formato || x.cor === p.cor : true)).slice(0, 4);
@@ -114,8 +114,8 @@ $('#p-sacola').addEventListener('click', () => {
 });
 $('#p-avise').addEventListener('click', () => aviseMe(p.nome));
 $('#p-reservar').addEventListener('click', () => {
-  const s = de(p.id), com = LOJAS.filter((l) => s[l.id] > 0); if (!com.length) return;
-  const msg = (l) => `Olá! Vi no site e gostaria de reservar para experimentar na loja:\n• ${p.nome}${p.codigo ? ` (cód. ${p.codigo})` : ''}\n${est.grau ? `• Grau ${est.grau}\n` : ''}• Loja: ${l.marca} — ${l.local}\n${est.presente ? '• É presente\n' : ''}Podem separar para mim?`;
+  const s = de(p.id), com = s.cj + s.ig > 0 ? LOJAS : []; if (!com.length) return;
+  const msg = (l) => `Olá! Vi no site e gostaria de reservar para experimentar no quiosque:\n• ${p.nome}${p.codigo ? ` (cód. ${p.codigo})` : ''}\n${est.grau ? `• Grau ${est.grau}\n` : ''}• Onde: ${l.marca} — ${l.local}\n${est.presente ? '• É presente\n' : ''}${s.cj > 0 ? 'Podem separar para mim?' : 'Vi que está no acervo. Podem levar ao quiosque para eu experimentar?'}`;
   if (com.length === 1) { mostrarReserva(msg(com[0]), `Reservar no ${com[0].curto}`); return; }
   mostrarReserva(msg(com[0]), `Reservar no ${com[0].curto}`);
   const f = $('.folha-caixa'), troca = document.createElement('div'); troca.className = 'chave';

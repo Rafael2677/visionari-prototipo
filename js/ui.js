@@ -36,7 +36,7 @@ function topo() {
     <nav class="topo-nav" aria-label="Principal">
       ${link('colecao.html', 'Coleção', 'colecao')}
       ${link('ozi.html', `<span class="logo-ozi">${nomeMin}</span><i>novo</i>`, 'ozi', MUNDO === 'ozi' ? '' : 'data-tunel="ozi"')}
-      ${link('index.html#lojas', 'Lojas', 'lojas')}
+      ${link('index.html#lojas', 'Onde estamos', 'lojas')}
       ${link('guia.html', 'Qual é o meu grau?', 'guia')}
     </nav>
     <div class="topo-acoes">
@@ -65,8 +65,8 @@ function rodape() {
   f.innerHTML = `
     <div class="rodape-grade">
       <div><img src="img/marca/logo-white.webp" alt="Visionari" width="160" height="57" loading="lazy"><p>Para quem vê diferente.</p></div>
-      <div><h4>Loja</h4><a href="colecao.html">Todos os produtos</a><a href="ozi.html" ${MUNDO === 'ozi' ? '' : 'data-tunel="ozi"'}>${MARCA.nome}</a><a href="guia.html">Qual é o meu grau?</a><a href="index.html#lojas">Nossas lojas</a></div>
-      <div><h4>Lojas</h4>${LOJAS.map((l) => `<p><b>${l.marca}</b> · ${l.local}</p>`).join('')}<p>Seg a sáb 10h–22h · dom e feriados 12h–20h</p></div>
+      <div><h4>Loja</h4><a href="colecao.html">Todos os produtos</a><a href="ozi.html" ${MUNDO === 'ozi' ? '' : 'data-tunel="ozi"'}>${MARCA.nome}</a><a href="guia.html">Qual é o meu grau?</a><a href="index.html#lojas">Onde estamos</a></div>
+      <div><h4>Onde estamos</h4>${LOJAS.map((l) => `<p><b>${l.marca}</b> · ${l.local}</p>`).join('')}<p>Seg a sáb 10h–22h · dom e feriados 12h–20h</p></div>
       <div><h4>Contato</h4><a href="ozi.html#revenda">Revenda para óticas</a><a href="mailto:atendimento@visionari.com.br">atendimento@visionari.com.br</a></div>
     </div>
     <div class="rodape-base">
@@ -134,7 +134,7 @@ export function aviseMe(oque) {
 }
 
 export function mostrarReserva(msg, titulo = 'Sua reserva, pronta para enviar') {
-  folha(`<h2>${titulo}</h2><p>A mensagem abre no WhatsApp da loja, já escrita. A equipe confirma e separa a peça.</p>
+  folha(`<h2>${titulo}</h2><p>A mensagem abre no WhatsApp da Visionari, já escrita. A equipe confirma e separa a peça.</p>
     <div class="bolha" id="msg-reserva"></div>
     <a class="btn whats largo" id="abrir-zap" target="_blank" rel="noopener" href="${whats(msg)}">Abrir o WhatsApp</a>
     <p class="nota">Protótipo: a mensagem é real, mas o estoque mostrado é de demonstração.</p>`);

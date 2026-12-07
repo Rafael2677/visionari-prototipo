@@ -1,4 +1,4 @@
-// Home da Visionari: cursor líquido, travessia 3D, estoque por loja (gênio) e lojas.
+// Home da Visionari: cursor líquido, travessia 3D, estoque na hora (gênio) e o quiosque.
 import { $, $$, CALMO, CELULAR, temWebGL, carregar3D, cartao, observarRecortes } from './ui.js';
 let THREE, criarOculos, ambiente, luzes, DPR, quandoVisivel, quandoLivre, PIVO, centroLente; // chegam com o módulo 3D
 import { LOJAS, HORARIO, CANAIS, whats } from './config.js';
@@ -260,15 +260,16 @@ function hoje() {
 }
 
 function lojas() {
+  $('#lojas-grade').classList.toggle('uma', LOJAS.length === 1);
   $('#lojas-grade').innerHTML = LOJAS.map((l, i) => `
     <article class="loja surge" style="--d:${i * 0.1}s">
-      <div class="recorte" data-recorte="${i ? 'diagonal' : 'cima'}"><img src="${l.foto}" alt="Loja ${l.marca} no ${l.local}" loading="lazy" width="1400" height="1050"></div>
+      <div class="recorte" data-recorte="${i ? 'diagonal' : 'cima'}"><img src="${l.foto}" alt="${l.marca}, ${l.local}" loading="lazy" width="1400" height="1050">${l.notaFoto ? `<small class="foto-nota">${l.notaFoto}</small>` : ''}</div>
       <div class="loja-texto">
         <p class="olho">${l.marca}</p><h3 class="d2">${l.local}</h3>
         <p>${l.desc}</p><p>${l.endereco}<br>${l.cep}</p>
         <dl>${HORARIO.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <div class="acoes"><a class="btn cheio" href="${l.mapa}" target="_blank" rel="noopener">Como chegar</a>
-        <a class="btn whats" href="${whats(`Olá! Gostaria de falar com a equipe da ${l.marca.toUpperCase()} do ${l.local}.`)}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        <a class="btn whats" href="${whats('Olá! Gostaria de falar com a equipe da Visionari.')}" target="_blank" rel="noopener">Falar no WhatsApp</a>
         <a class="btn" href="colecao.html?loja=${l.id}">Ver o que tem hoje</a></div>
       </div>
     </article>`).join('');

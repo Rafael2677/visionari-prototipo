@@ -110,16 +110,15 @@ export function canais(id) {
   return CANAIS.map((c) => {
     const q = s[c.id];
     return { ...c, q, estado: q === 0 ? 'zero' : q <= POUCAS ? 'pouco' : 'ok',
-      texto: q === 0 ? 'indisponível' : q === 1 ? 'última unidade' : q <= POUCAS ? `últimas ${q} unidades` : 'disponível hoje' };
+      texto: q === 0 ? 'indisponível' : c.id === 'ig' ? 'sob pedido: levamos ao quiosque' : q === 1 ? 'última unidade' : q <= POUCAS ? `últimas ${q} unidades` : 'disponível hoje' };
   });
 }
 export function selo(id) {
   const s = de(id), t = s.cj + s.ig + s.on;
   if (t === 0) return { estado: 'zero', texto: 'Esgotado — avise-me' };
-  const lojas = [s.cj && 'Cidade Jardim', s.ig && 'Iguatemi'].filter(Boolean);
-  if (!lojas.length) return { estado: 'ok', texto: 'Hoje: só on-line' };
-  const pouco = (s.cj + s.ig) <= POUCAS;
-  return { estado: pouco ? 'pouco' : 'ok', texto: (pouco ? 'Últimas no ' : 'Hoje no ') + lojas.join(' e ') };
+  if (s.cj) return { estado: s.cj <= POUCAS ? 'pouco' : 'ok', texto: s.cj <= POUCAS ? 'Últimas no quiosque' : 'Hoje no quiosque' };
+  if (s.ig) return { estado: 'ok', texto: 'No acervo: levamos ao quiosque' };
+  return { estado: 'ok', texto: 'Hoje: só on-line' };
 }
 
 // ---------- promoções ----------
