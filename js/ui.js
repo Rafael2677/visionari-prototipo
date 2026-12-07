@@ -72,7 +72,7 @@ function rodape() {
     <div class="rodape-base">
       <p>VISIONARI BR LTDA · CNPJ 62.092.504/0001-36</p>
       <p class="aviso-demo">Protótipo de navegação: estoque, sacola e reservas são de demonstração.</p>
-      <p class="patron">Protótipo por Patron</p>
+      <p class="patron">Protótipo por Rafael Paterlini</p>
     </div>`;
   document.body.append(f);
 }
