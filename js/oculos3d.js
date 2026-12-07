@@ -36,9 +36,11 @@ const texCache = {};
 function texTartaruga(base, mancha, bicolor) {
   const k = base + mancha + (bicolor || '');
   if (texCache[k]) return texCache[k];
-  const T = 512, c = document.createElement('canvas'); c.width = c.height = T;
+  const T = CELULAR ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = T;
   const g = c.getContext('2d'), r = rnd(11);
   g.fillStyle = base; g.fillRect(0, 0, T, T);
+  if (T > 512) g.scale(T / 512, T / 512); // mesmo desenho, com o dobro de definição
+  { const T = 512; // daqui em diante as medidas são as do desenho original
   // veios claros de mel
   for (let i = 0; i < 26; i++) { const x = r() * T, y = r() * T, rad = 30 + r() * 70, gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(255,214,130,.28)'); gr.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
   // manchas: cada uma é um punhado de elipses que se fundem
@@ -56,27 +58,66 @@ function texTartaruga(base, mancha, bicolor) {
     gr.addColorStop(0, bicolor); gr.addColorStop(0.47, bicolor); gr.addColorStop(0.6, bicolor + '00');
     g.fillStyle = gr; g.fillRect(0, 0, T, T);
   }
+  }
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.repeat.set(0.62, 0.62); t.offset.set(0.5, 0.5);
   return (texCache[k] = t);
 }
+// grão do acetato fosco: quebra o brilho em microvariações, como o material lixado de verdade
+let grao = null;
+function texGrao() {
+  if (grao) return grao;
+  const T = 256, c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d'), im = g.createImageData(T, T), r = rnd(7);
+  for (let i = 0; i < T * T; i++) { const v = 196 + r() * 59; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  grao = new THREE.CanvasTexture(c); grao.wrapS = grao.wrapT = THREE.RepeatWrapping; grao.repeat.set(9, 9);
+  return grao;
+}
+const clarear = (hex, k) => new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), k);
 const matCache = {};
 function materiais(cor) {
   if (matCache[cor]) return matCache[cor];
   const a = ACAB[cor] || ACAB.preto;
-  // acetato fosco: difuso, com um verniz leve que pega os reflexos do estúdio
-  const comum = { roughness: 0.58, metalness: 0, envMapIntensity: 1.0, clearcoat: 0.35, clearcoatRoughness: 0.55 };
+  // acetato fosco: difuso, verniz acetinado, grão fino e um brilho suave nas quinas (sheen)
+  const comum = { roughness: 0.5, roughnessMap: texGrao(), metalness: 0, envMapIntensity: 1.05, clearcoat: 0.3, clearcoatRoughness: 0.42, sheen: 0.35, sheenRoughness: 0.55, specularIntensity: 0.9 };
+  // a tartaruga deixa passar luz nas partes claras: o mesmo desenho, bem fraco, como luz própria
+  const tart = (t) => new THREE.MeshPhysicalMaterial({ ...comum, map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.09, sheenColor: new THREE.Color('#d9b27a'), roughness: 0.46 });
   let aro;
-  if (a.tipo === 'tartaruga') aro = new THREE.MeshPhysicalMaterial({ ...comum, map: texTartaruga(a.base, a.mancha), roughness: 0.5 });
-  else if (a.tipo === 'bicolor') aro = new THREE.MeshPhysicalMaterial({ ...comum, map: texTartaruga(a.base, a.mancha, a.a), roughness: 0.5 });
-  else if (a.tipo === 'cristal') aro = new THREE.MeshPhysicalMaterial({ ...comum, color: a.a, transparent: true, opacity: 0.8, roughness: 0.38, clearcoat: 0.6 });
-  else aro = new THREE.MeshPhysicalMaterial({ ...comum, color: a.a });
-  const haste = a.haste ? new THREE.MeshPhysicalMaterial({ ...comum, color: a.haste, transparent: true, opacity: 0.88, roughness: 0.42 }) : aro;
+  if (a.tipo === 'tartaruga') aro = tart(texTartaruga(a.base, a.mancha));
+  else if (a.tipo === 'bicolor') aro = tart(texTartaruga(a.base, a.mancha, a.a));
+  else if (a.tipo === 'cristal') aro = new THREE.MeshPhysicalMaterial({ ...comum, color: a.a, emissive: a.a, emissiveIntensity: 0.1, sheenColor: clarear(a.a, 0.6), transparent: true, opacity: 0.8, roughness: 0.34, clearcoat: 0.65, clearcoatRoughness: 0.25 });
+  else aro = new THREE.MeshPhysicalMaterial({ ...comum, color: a.a, sheenColor: clarear(a.a, 0.28) });
+  const haste = a.haste ? new THREE.MeshPhysicalMaterial({ ...comum, color: a.haste, emissive: a.haste, emissiveIntensity: 0.08, sheenColor: clarear(a.haste, 0.6), transparent: true, opacity: 0.88, roughness: 0.38 }) : aro;
   return (matCache[cor] = { aro, haste });
 }
-const METAL = new THREE.MeshStandardMaterial({ color: '#dcdcdc', roughness: 0.22, metalness: 1 });
-const OURO = new THREE.MeshStandardMaterial({ color: '#e3b65a', roughness: 0.28, metalness: 1 });
+const METAL = new THREE.MeshStandardMaterial({ color: '#e4e4e4', roughness: 0.16, metalness: 1, envMapIntensity: 1.3 });
+const OURO = new THREE.MeshStandardMaterial({ color: '#e3b65a', roughness: 0.22, metalness: 1, envMapIntensity: 1.3 });
+
+// ---------- lentes ----------
+// Cada lente tem duas camadas: a cor do vidro (absorção) e, por cima, só o reflexo
+// (somado à imagem), com o leve verde-arroxeado do tratamento antirreflexo.
+function texDegrade() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(30,19,13,.96)'); gr.addColorStop(0.55, 'rgba(44,29,20,.9)'); gr.addColorStop(1, 'rgba(74,50,33,.7)');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function matLentes(lente) {
+  if (LENTES[lente]) return LENTES[lente];
+  const sol = lente === 'sol';
+  const cor = sol
+    ? new THREE.MeshBasicMaterial({ map: texDegrade(), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    : new THREE.MeshBasicMaterial({ color: '#dfeaf6', transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide });
+  const reflexo = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.03, metalness: 0, ior: 1.52, envMapIntensity: sol ? 0.85 : 0.42, specularIntensity: sol ? 1 : 0.6,
+    clearcoat: sol ? 0.6 : 0, clearcoatRoughness: 0.02, iridescence: sol ? 0.15 : 0.85, iridescenceIOR: 1.38, iridescenceThicknessRange: [120, 300],
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    // soma só a cor: o alfa da tela fica como está (a página continua aparecendo através da lente)
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+  return (LENTES[lente] = { cor, reflexo });
+}
 
 // ---------- medidas (1 unidade ≈ 49 mm) ----------
 // lente ~46–50 mm, ponte ~21 mm, aro ~3,7 mm, haste ~145 mm, como nas peças reais
@@ -131,12 +172,30 @@ function dobrar(geo) {
   p.needsUpdate = true; n.needsUpdate = true; return geo;
 }
 
+// lente abaulada: anéis do centro até o contorno, com a curva-base de uma lente real
+const BOJO = 0.034;
+function geoLente(formato, cx) {
+  const m = MED[formato] || MED.redondo, N = 72, R = 8, cont = contorno(formato, 0.012, N);
+  const pos = [cx, 0, curvar(cx) + BOJO], uv = [0.5, 0.5], idx = [], bm = Math.max(m.bt, m.bb);
+  for (let r = 1; r <= R; r++) { const k = r / R; for (let i = 0; i < N; i++) {
+    const x = cx + cont[i].x * k, y = cont[i].y * k;
+    pos.push(x, y, curvar(x) + BOJO * (1 - k * k)); uv.push(0.5 + (cont[i].x * k) / (2 * m.a), 0.5 + y / (2 * bm));
+  } }
+  for (let i = 0; i < N; i++) idx.push(0, 1 + i, 1 + ((i + 1) % N));
+  for (let r = 0; r < R - 1; r++) for (let i = 0; i < N; i++) {
+    const a = 1 + r * N + i, b = 1 + r * N + ((i + 1) % N), c = a + N, d = b + N; idx.push(a, c, d, a, d, b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
 // haste: perfil de lado, cantos arredondados, curvando para dentro na ponta
 function geoHaste(lado) {
   const h = new THREE.Shape();
   h.moveTo(0, 0.068); h.lineTo(0.14, 0.066); h.lineTo(1.95, 0.05); h.quadraticCurveTo(2.5, 0.04, 2.82, -0.36);
   h.quadraticCurveTo(2.9, -0.5, 2.76, -0.47); h.quadraticCurveTo(2.44, -0.09, 1.95, -0.058); h.lineTo(0.14, -0.066); h.lineTo(0, -0.068); h.closePath();
-  const gh = new THREE.ExtrudeGeometry(h, { depth: 0.036, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 4, steps: 1, curveSegments: 20 });
+  const gh = new THREE.ExtrudeGeometry(h, { depth: 0.036, bevelEnabled: true, bevelSize: 0.014, bevelThickness: 0.014, bevelSegments: CELULAR ? 4 : 7, steps: 1, curveSegments: 24 });
   gh.translate(0, 0, -0.018); gh.rotateY(Math.PI / 2); // o comprimento passa a ir para trás (-z)
   const pp = gh.attributes.position;
   for (let i = 0; i < pp.count; i++) { const k = Math.min(1, -pp.getZ(i) / HASTE); pp.setX(i, pp.getX(i) - lado * (0.2 * k * k * k + 0.02 * k)); }
@@ -153,16 +212,15 @@ export function criarOculos({ formato = 'redondo', cor = 'azul-tartaruga', lente
   // frente
   // as geometrias pesadas são feitas uma vez por formato e reaproveitadas (só o material muda)
   const cache = GEO[formato] || (GEO[formato] = {});
-  const gF = cache.f || (cache.f = fixa(dobrar(new THREE.ExtrudeGeometry(s, { depth: PROF - 2 * B, bevelEnabled: true, bevelSize: B * 0.6, bevelThickness: B, bevelSegments: 4, steps: 1, curveSegments: 12 }).translate(0, 0, -(PROF - 2 * B) / 2))));
-  g.add(new THREE.Mesh(gF, mat.aro));
+  const gF = cache.f || (cache.f = fixa(dobrar(new THREE.ExtrudeGeometry(s, { depth: PROF - 2 * B, bevelEnabled: true, bevelSize: B * 0.7, bevelThickness: B, bevelSegments: CELULAR ? 5 : 8, steps: 1, curveSegments: 12 }).translate(0, 0, -(PROF - 2 * B) / 2))));
+  const frente = new THREE.Mesh(gF, mat.aro); frente.castShadow = frente.receiveShadow = true; g.add(frente);
 
-  // lentes
-  const matLente = LENTES[lente] || (LENTES[lente] = lente === 'sol'
-    ? new THREE.MeshPhysicalMaterial({ color: '#33231a', roughness: 0.16, metalness: 0, transparent: true, opacity: 0.93, clearcoat: 0.35, clearcoatRoughness: 0.2, envMapIntensity: 0.5, side: THREE.DoubleSide })
-    : new THREE.MeshPhysicalMaterial({ color: '#eef6ff', roughness: 0.02, metalness: 0, transparent: true, opacity: 0.09, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }));
+  // lentes: superfície abaulada (o reflexo do estúdio escorre por ela quando o óculos gira)
+  const ml = matLentes(lente);
   for (const lado of [-1, 1]) {
-    const gl = cache['l' + lado] || (cache['l' + lado] = fixa(dobrar(new THREE.ShapeGeometry(new THREE.Shape(contorno(formato, 0.012).map((p) => new THREE.Vector2(p.x + lado * cx, p.y)))))));
-    const l = new THREE.Mesh(gl, matLente); l.renderOrder = 2; g.add(l);
+    const gl = cache['l' + lado] || (cache['l' + lado] = fixa(geoLente(formato, lado * cx)));
+    const l = new THREE.Mesh(gl, ml.cor); l.renderOrder = 2; g.add(l);
+    const rf = new THREE.Mesh(gl, ml.reflexo); rf.renderOrder = 3; g.add(rf);
   }
 
   for (const lado of [-1, 1]) {
@@ -176,11 +234,12 @@ export function criarOculos({ formato = 'redondo', cor = 'azul-tartaruga', lente
     }
     // dobradiça
     const xh = lado * (xl - 0.03), zh = -PROF / 2 + curvar(xh);
-    const dob = new THREE.Mesh(PECAS.dobradica, METAL); dob.position.set(xh - lado * 0.028, yC, zh - 0.03); g.add(dob);
+    // dobradiça de três corpos, como nas charneiras de metal
+    for (const dy of [-0.037, 0, 0.037]) { const dob = new THREE.Mesh(PECAS.dobradica, METAL); dob.scale.y = 0.3; dob.position.set(xh - lado * 0.028, yC + dy, zh - 0.03); g.add(dob); }
 
     const gh = HASTES[lado] || (HASTES[lado] = fixa(geoHaste(lado)));
     const haste = new THREE.Group(); haste.name = 'haste';
-    haste.add(new THREE.Mesh(gh, mat.haste));
+    const mh = new THREE.Mesh(gh, mat.haste); mh.castShadow = true; haste.add(mh);
     const face = lado * 0.032;
     // símbolo na face de fora: o "o" e três tracinhos
     const zs = -0.5, o = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0075, 10, 30), OURO);
@@ -229,27 +288,50 @@ export function pertoDaTela(el, fn, margem = '100%') {
 
 // ---------- ambiente de estúdio (reflexos) ----------
 export function ambiente(renderer) {
+  // Estúdio de fotografia de produto, montado em código (faz o papel de um HDRI):
+  // softboxes com a borda esfumada, que é o que dá o reflexo macio nas lentes e no metal.
   const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene();
-  s.background = new THREE.Color(0.12, 0.12, 0.13);
-  const luz = (w, h, x, y, z, i, cor = [1, 1, 1]) => { const mm = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i * cor[0], i * cor[1], i * cor[2]), side: THREE.DoubleSide })); mm.position.set(x, y, z); mm.lookAt(0, 0, 0); s.add(mm); };
-  luz(9, 5, 0, 8, 3, 9);                       // softbox grande, de cima
-  luz(2.2, 9, -8, 1.5, 4, 6, [1, 0.97, 0.92]); // tira lateral quente
-  luz(2.2, 9, 8, 1, -1, 5, [0.92, 0.96, 1]);   // tira lateral fria
-  luz(7, 2.5, 0, 2.5, 9, 2.6);                 // preenchimento frontal
-  luz(12, 12, 0, -7, 0, 0.55);                 // rebatedor no chão
-  luz(4, 3, 0, 3, -9, 3.2);                    // contraluz
-  const t = pm.fromScene(s, 0.02).texture; pm.dispose(); return t;
+  s.background = new THREE.Color(0.085, 0.085, 0.092);
+  const T = 64, c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d'), im = g.createImageData(T, T), sv = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const u = (x + 0.5) / T, v = (y + 0.5) / T, k = 255 * sv(Math.min(u, 1 - u) / 0.2) * sv(Math.min(v, 1 - v) / 0.2), i = (y * T + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = k; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); const macio = new THREE.CanvasTexture(c);
+  const luz = (w, h, x, y, z, i, cor = [1, 1, 1]) => { const mm = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: macio, color: new THREE.Color(i * cor[0], i * cor[1], i * cor[2]), side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); mm.position.set(x, y, z); mm.lookAt(0, 0, 0); s.add(mm); };
+  luz(11, 6.5, 0, 8, 3.5, 10);                     // softbox principal, de cima e um pouco à frente
+  luz(2.6, 10, -8, 1.5, 4, 7.5, [1, 0.96, 0.9]);   // tira lateral quente
+  luz(2.6, 10, 8, 1, -1, 6, [0.9, 0.95, 1]);       // tira lateral fria
+  luz(8, 3, 0, 2.2, 9, 2.4);                       // preenchimento frontal
+  luz(14, 14, 0, -7, 0, 0.6, [1, 0.98, 0.95]);     // rebatedor no chão
+  luz(5, 3.5, 0, 3.5, -9, 4.5);                    // contraluz, recorta o contorno
+  luz(1.1, 1.1, 5, 7, 6, 26);                      // ponto pequeno e forte: a faísca no metal
+  const t = pm.fromScene(s, 0.012).texture; pm.dispose(); macio.dispose(); return t;
 }
-export function luzes(scene) {
-  const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(2, 4, 5); scene.add(d);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+export function luzes(scene, { sombras = false } = {}) {
+  const d = new THREE.DirectionalLight(0xfff6ea, sombras ? 0.95 : 1.4); d.position.set(1.2, 5.2, 4.2); scene.add(d);
+  if (sombras) { // a haste faz sombra na frente, e a frente nela mesma: é o que tira o ar de desenho
+    d.castShadow = true; d.shadow.mapSize.set(CELULAR ? 1024 : 2048, CELULAR ? 1024 : 2048);
+    Object.assign(d.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 1, far: 16 });
+    d.shadow.bias = -0.0006; d.shadow.normalBias = 0.012; d.shadow.radius = 9; d.shadow.blurSamples = 16;
+  }
+  const r = new THREE.DirectionalLight(0xdfe8ff, 0.5); r.position.set(-3, 1.5, -4); scene.add(r); // recorte por trás
+  scene.add(new THREE.AmbientLight(0xffffff, sombras ? 0.22 : 0.14));
+}
+// sombra de contato: mancha macia que "pousa" o óculos numa superfície
+export function sombraContato(cor = 0x1b120c, opacidade = 0.3) {
+  const T = 128, c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(T / 2, T / 2, 0, T / 2, T / 2, T / 2);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, '#9a9a9a'); gr.addColorStop(0.65, '#2e2e2e'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, T, T);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: cor, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: opacidade, depthWrite: false, toneMapped: false }));
+  m.renderOrder = -1; return m;
 }
 
 // cena simples pronta: renderer + câmera + redimensionamento
-export function montar(canvas, { alpha = true, fov = 30 } = {}) {
+export function montar(canvas, { alpha = true, fov = 30, sombras = true } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(DPR); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-  const scene = new THREE.Scene(); scene.environment = ambiente(renderer); luzes(scene);
+  renderer.setPixelRatio(DPR); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  if (sombras) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+  const scene = new THREE.Scene(); scene.environment = ambiente(renderer); luzes(scene, { sombras });
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 200);
   const medir = () => {
     const w = canvas.clientWidth || 300, h = canvas.clientHeight || 300;

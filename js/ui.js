@@ -23,6 +23,7 @@ document.title = document.title.replace(/\{marca\}/g, MARCA.nome);
 // ---------- topo ----------
 const ICONE = {
   busca: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+  coracao: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
   sacola: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
 };
 function topo() {
@@ -40,6 +41,7 @@ function topo() {
     </nav>
     <div class="topo-acoes">
       <a href="colecao.html#busca" aria-label="Buscar por cor e formato">${ICONE.busca}</a>
+      <button type="button" class="btn-fav" aria-label="Abrir favoritos">${ICONE.coracao}<b hidden>0</b></button>
       <button type="button" class="btn-sacola" aria-label="Abrir sacola">${ICONE.sacola}<b>0</b></button>
       <button type="button" class="btn-menu" aria-expanded="false" aria-label="Abrir menu"><span></span><span></span></button>
     </div></div>`;
@@ -140,11 +142,38 @@ export function mostrarReserva(msg, titulo = 'Sua reserva, pronta para enviar') 
 }
 
 
+// ---------- favoritos, comparação, quiz e curadoria (módulo à parte, sob demanda) ----------
+const CH_FAVS = 'visionari-demo-favoritos';
+export const lerFavs = () => { try { return JSON.parse(localStorage.getItem(CH_FAVS)) || []; } catch { return []; } };
+export function gravarFavs(f) { try { localStorage.setItem(CH_FAVS, JSON.stringify(f)); } catch { /* sem armazenamento */ } pintarFavs(); }
+function pintarFavs() {
+  const f = lerFavs(), b = $('.btn-fav b'); if (b) { b.textContent = f.length; b.hidden = !f.length; }
+  $$('[data-fav]').forEach((e) => e.setAttribute('aria-pressed', f.includes(e.dataset.fav)));
+}
+const descoberta = () => import('./descoberta.js');
+function acaoDescoberta(e) {
+  const alvo = (s) => e.target.closest(s);
+  const fav = alvo('[data-fav]');
+  if (fav) { e.preventDefault(); e.stopPropagation(); descoberta().then((m) => m.alternarFav(fav.dataset.fav)); return true; }
+  if (alvo('.btn-fav')) { descoberta().then((m) => m.abrirFavoritos()); return true; }
+  if (alvo('[data-quiz]')) { e.preventDefault(); descoberta().then((m) => m.quiz()); return true; }
+  if (alvo('[data-concierge]')) { e.preventDefault(); descoberta().then((m) => m.concierge()); return true; }
+  return false;
+}
+document.addEventListener('click', acaoDescoberta, true);
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[data-fav]')) acaoDescoberta(e); });
+addEventListener('storage', (e) => { if (e.key === CH_FAVS) pintarFavs(); });
+function botaoCuradoria() {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'curadoria'; b.dataset.concierge = '';
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 19.5 5.2 15A8 8 0 1 1 9 18.8L4 19.5Z"/></svg><span>Fale com a curadoria</span>';
+  document.body.append(b);
+}
+
 // ---------- cartão de produto ----------
 export function cartao(p, { genio = false } = {}) {
   const s = selo(p.id), e = de(p.id);
   return `<a class="cartao" href="produto.html?id=${p.id}" data-id="${p.id}" ${genio ? 'data-genio' : ''}>
-    <div class="cartao-foto ${p.fotos[0].includes('img/light/') && !p.fotos[0].includes('armacao') ? 'kitfoto' : ''}"><img src="${p.fotos[0]}" alt="${p.nome}" loading="lazy" width="600" height="430">
+    <div class="cartao-foto ${p.fotos[0].includes('img/light/') && !p.fotos[0].includes('armacao') ? 'kitfoto' : ''}"><span class="fav" role="button" tabindex="0" data-fav="${p.id}" aria-pressed="${lerFavs().includes(p.id)}" aria-label="Guardar nos favoritos">${ICONE.coracao}</span><img src="${p.fotos[0]}" alt="${p.nome}" loading="lazy" width="600" height="430">
       <span class="chips">${e.novo ? '<span class="chip novo">Chegou hoje</span>' : ''}${e.promo ? `<span class="chip promo">−${e.promo}%</span>` : ''}${e.destaque ? '<span class="chip destaque">Destaque</span>' : ''}</span></div>
     <div class="cartao-info"><small>${nomeMarca(p)} · ${p.categoria}</small><h3>${p.nome}</h3>
       <p class="preco">${precoHtml(p)}</p><p class="selo ${s.estado}"><i></i>${s.texto}</p></div></a>`;
@@ -209,7 +238,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------- partida ----------
-topo(); rodape(); aplicarMarca(); contarSacola(); chegada(); observarRecortes();
+topo(); rodape(); aplicarMarca(); contarSacola(); pintarFavs(); botaoCuradoria(); chegada(); observarRecortes();
 // pré-busca das próximas páginas, quando o navegador estiver livre: o clique seguinte abre na hora
 const livre = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 400));
 livre(() => {

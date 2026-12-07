@@ -1,6 +1,6 @@
 // Mundo da marca própria: partículas, óculos com inércia, cilindro de cores, kit.
 import { $, $$, CALMO, CELULAR, temWebGL, carregar3D, observarRecortes, aviseMe, mostrarReserva } from './ui.js';
-let THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, quandoLivre, pertoDaTela, quandoVisivel; // chegam com o módulo 3D
+let THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, quandoLivre, pertoDaTela, quandoVisivel, sombraContato; // chegam com o módulo 3D
 const VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 import { MARCA, PALETA, whats, brl } from './config.js';
 import { CORES, CORES_ESTUDO, FORMATOS, GRAUS } from './dados.js';
@@ -82,8 +82,7 @@ function arena() {
   const pivo = new THREE.Group(); scene.add(pivo);
   let o = criarOculos(opts); pivo.add(o); o.rotation.set(0.15, -0.5, 0);
   // sombra de contato
-  const sombra = new THREE.Mesh(new THREE.CircleGeometry(1.5, 40), new THREE.MeshBasicMaterial({ color: 0x2a1a12, transparent: true, opacity: 0.13 }));
-  sombra.scale.set(1, 0.22, 1); scene.add(sombra);
+  const sombra = sombraContato(0x2a1a12, 0.3); sombra.scale.set(4.2, 0.6, 1); scene.add(sombra);
 
   const pos = new THREE.Vector2(), vel = new THREE.Vector2(), giro = new THREE.Vector3(0, 0.6, 0);
   const eixo = new THREE.Vector3(); let pegou = false, ult = null, andou = 0, tUlt = 0;
@@ -121,7 +120,7 @@ function arena() {
     const w = giro.length();
     if (w > 0.001) o.rotateOnWorldAxis(eixo.copy(giro).normalize(), w * dt);
     pivo.position.set(pos.x, pos.y, 0);
-    sombra.position.set(pos.x, -l.h - 0.75, -0.5); sombra.material.opacity = 0.16 * clamp(1 - (pos.y + l.h) / (l.h * 2.4));
+    sombra.position.set(pos.x, -l.h - 0.75, -0.5); sombra.material.opacity = 0.34 * clamp(1 - (pos.y + l.h) / (l.h * 2.4));
     renderer.render(scene, camera);
   });
 
@@ -218,7 +217,7 @@ jeito(); observarRecortes(); troca(); cilindro(); formatos(); observarRecortes()
 const semGL = () => { $('.arena').classList.add('sem-gl'); kit(); };
 if (!temWebGL) semGL();
 else carregar3D().then((m) => {
-  ({ THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, quandoLivre, pertoDaTela, quandoVisivel } = m);
+  ({ THREE, criarOculos, trocarOculos, montar, fotografar, fotoDepois, quandoLivre, pertoDaTela, quandoVisivel, sombraContato } = m);
   // as fotos geradas do modelo entram uma a uma, nos intervalos livres
   $$('#cilindro img[data-cor]').forEach((img) => fotoDepois(img, { formato: 'redondo', cor: img.dataset.cor, lente: 'leitura' }, { w: 480, h: 300, zoom: 1.35 }));
   $$('#formatos img[data-f]').forEach((img) => fotoDepois(img, { formato: img.dataset.f, cor: img.dataset.c, lente: 'leitura' }, { w: 480, h: 300, vista: 'frente' }));
