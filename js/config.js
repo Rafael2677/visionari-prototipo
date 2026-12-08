@@ -22,7 +22,7 @@ export const PALETA = {
 // Um ponto de venda só: o quiosque no Shopping Cidade Jardim (a loja do Iguatemi fecha em 28/02).
 // Endereço do shopping lido de visionari.com.br/lojas em 04/12/2026.
 // A foto usada já mostra o quiosque do Cidade Jardim. CONFIRMAR: piso e horário do quiosque.
-export const WHATS = '5511999921878'; // CONFIRMAR: continua sendo este o número
+export const WHATS = '5511999921878'; // confirmado pelo cliente em 08/12/2026
 export const LOJAS = [
   {
     id: 'cj', marca: 'Quiosque Visionari', curto: 'quiosque', local: 'Shopping Cidade Jardim',

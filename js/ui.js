@@ -116,11 +116,17 @@ function abrirSacola() {
   const tot = itens.reduce((s, i) => s + (porId(i.id) ? precoFinal(porId(i.id)) : 0) * i.qtd, 0);
   const f = folha(`<h2>Sacola</h2>${itens.length ? `<ul class="sacola-lista">${linhas}</ul>
     <p class="sacola-total"><span>Total</span><b>${brl(tot)}</b></p>
-    <button class="btn cheio largo" data-finalizar>Finalizar compra</button>` : '<p>Sua sacola está vazia.</p><a class="btn cheio" href="colecao.html">Ver a coleção</a>'}
-    <p class="nota">Demonstração: no site final, este botão leva ao pagamento que a loja já usa.</p>`, 'lateral');
+    <button class="btn whats largo" data-finalizar>Finalizar pelo WhatsApp</button>
+    <p class="nota">O pedido abre no WhatsApp da Visionari, já escrito. A equipe confirma a peça, combina a entrega ou retirada e envia o pagamento.</p>` : '<p>Sua sacola está vazia.</p><a class="btn cheio" href="colecao.html">Ver a coleção</a>'}`, 'lateral');
   f.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tirar]'); if (t) { const it = lerSacola(); it.splice(+t.dataset.tirar, 1); gravarSacola(it); abrirSacola(); }
-    if (e.target.closest('[data-finalizar]')) aviso('Protótipo: aqui entra o checkout da loja.');
+    if (e.target.closest('[data-finalizar]')) {
+      const its = lerSacola().filter((i) => porId(i.id)); if (!its.length) return;
+      const total = its.reduce((s, i) => s + precoFinal(porId(i.id)) * i.qtd, 0);
+      const msg = 'Olá! Quero finalizar meu pedido pelo site:\n' + its.map((i) => { const p = porId(i.id);
+        return `• ${p.nome}${p.codigo ? ` (cód. ${p.codigo})` : ''}${i.grau ? `, grau ${i.grau}` : ''} — ${i.qtd} un.${i.presente ? ' (é presente)' : ''} — ${brl(precoFinal(p) * i.qtd)}`; }).join('\n') + `\nTotal: ${brl(total)}\nComo combinamos o pagamento e a entrega?`;
+      mostrarReserva(msg, 'Seu pedido, pronto para enviar', 'O pedido abre no WhatsApp da Visionari, já escrito. A equipe confirma a peça, combina a entrega ou retirada e envia o link de pagamento ou o Pix.');
+    }
   });
 }
 
@@ -133,8 +139,8 @@ export function aviseMe(oque) {
   $('[data-ok]', f).addEventListener('click', () => { fecharFolha(); aviso('Pronto. Avisaremos assim que chegar (demonstração).'); });
 }
 
-export function mostrarReserva(msg, titulo = 'Sua reserva, pronta para enviar') {
-  folha(`<h2>${titulo}</h2><p>A mensagem abre no WhatsApp da Visionari, já escrita. A equipe confirma e separa a peça.</p>
+export function mostrarReserva(msg, titulo = 'Sua reserva, pronta para enviar', texto = 'A mensagem abre no WhatsApp da Visionari, já escrita. A equipe confirma e separa a peça.') {
+  folha(`<h2>${titulo}</h2><p>${texto}</p>
     <div class="bolha" id="msg-reserva"></div>
     <a class="btn whats largo" id="abrir-zap" target="_blank" rel="noopener" href="${whats(msg)}">Abrir o WhatsApp</a>
     <p class="nota">Protótipo: a mensagem é real, mas o estoque mostrado é de demonstração.</p>`);
